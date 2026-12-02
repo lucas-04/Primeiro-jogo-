@@ -7,8 +7,7 @@ Você é um guardião que precisa enfrentar as criaturas do folclore brasileiro.
 
 ## 🕹️ Como Jogar
 Você pode jogar direto no navegador do seu celular ou computador:
-👉 **[Clique aqui para jogar](https://lucas-04.github.io/Primeiro-jogo/)**
-
+👉 **[Clique aqui para jogar](https://lucas-04.github.io/Primeiro-jogo-/
 - **Mobile:** Use o joystick na esquerda e o botão ⚔ na direita.
 - **Desktop:** Use as setas ou WASD para mover e X para atacar.
 
