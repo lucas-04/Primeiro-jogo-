@@ -6,22 +6,23 @@
 <title>Guardião do Folclore</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { width:100%; height:100%; background:#000; overflow:hidden; touch-action:none; user-select:none; font-family:monospace; }
-  #game-container { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0a0a0a; }
-  canvas { image-rendering:pixelated; image-rendering:crisp-edges; background:#000; display:block; width:100%; max-width:100vw; max-height:70vh; box-shadow:0 0 20px rgba(0,0,0,0.8); }
+  html, body { width:100%; height:100%; background:#0a0b10; overflow:hidden; touch-action:none; user-select:none; font-family:monospace; }
+  #game-container { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0a0b10; }
+  /* Resolução aumentada para 400x300 para caber mais detalhes */
+  canvas { image-rendering:pixelated; image-rendering:crisp-edges; background:#000; display:block; width:100%; max-width:100vw; max-height:65vh; box-shadow:0 0 30px rgba(0,0,0,0.9); }
   
   #controls { position:fixed; bottom:0; left:0; right:0; height:35vh; min-height:160px; max-height:280px; display:flex; justify-content:space-between; align-items:flex-end; padding:10px 20px calc(20px + env(safe-area-inset-bottom)); pointer-events:none; z-index:10; }
   
-  #joystick { width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.3); position:relative; pointer-events:auto; touch-action:none; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
-  #stick { width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,0.4); position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; box-shadow:0 0 10px rgba(0,0,0,0.5); }
+  #joystick { width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.3); position:relative; pointer-events:auto; touch-action:none; box-shadow: inset 0 0 20px rgba(0,0,0,0.6); }
+  #stick { width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,0.4); position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; box-shadow:0 0 10px rgba(0,0,0,0.6); }
   
-  .btn-atk { width:80px; height:80px; border-radius:50%; background:rgba(200,60,45,0.7); border:2px solid rgba(255,140,110,0.8); color:white; font-size:32px; display:flex; align-items:center; justify-content:center; pointer-events:auto; touch-action:none; box-shadow:0 4px 10px rgba(0,0,0,0.5); }
-  .btn-atk:active { background:rgba(255,220,80,0.9); }
+  .btn-atk { width:84px; height:84px; border-radius:50%; background:rgba(200,60,45,0.8); border:2px solid rgba(255,140,110,0.9); color:white; font-size:34px; display:flex; align-items:center; justify-content:center; pointer-events:auto; touch-action:none; box-shadow:0 4px 15px rgba(0,0,0,0.6); }
+  .btn-atk:active { background:rgba(255,220,80,0.9); transform:scale(0.95); }
 </style>
 </head>
 <body>
 <div id="game-container">
-  <canvas id="game" width="320" height="224"></canvas>
+  <canvas id="game" width="400" height="300"></canvas>
 </div>
 
 <div id="controls">
@@ -30,65 +31,47 @@
 </div>
 
 <script>
-// Configuração Básica
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const W = canvas.width, H = canvas.height;
 
-// Variáveis de Controle
+// ===== CONTROLES =====
 let keys = { x: 0, y: 0, atk: false };
 const joy = document.getElementById('joystick');
 const stick = document.getElementById('stick');
 let joyActive = false, joyId = null;
 
-// Controles Touch (Joystick)
-function startJoy(e) {
-  e.preventDefault(); joyActive = true;
-  joyId = e.changedTouches ? e.changedTouches[0].identifier : 'mouse';
-  moveJoy(e);
-}
+function startJoy(e) { e.preventDefault(); joyActive = true; joyId = e.changedTouches ? e.changedTouches[0].identifier : 'mouse'; moveJoy(e); }
 function moveJoy(e) {
-  if (!joyActive) return;
-  e.preventDefault();
+  if (!joyActive) return; e.preventDefault();
   let touch;
-  if (e.changedTouches) {
-    for (let t of e.changedTouches) if (t.identifier === joyId) touch = t;
-    if (!touch) return;
-  } else touch = e;
-
+  if (e.changedTouches) { for (let t of e.changedTouches) if (t.identifier === joyId) touch = t; if (!touch) return; } 
+  else touch = e;
   const rect = joy.getBoundingClientRect();
   let dx = touch.clientX - (rect.left + rect.width / 2);
   let dy = touch.clientY - (rect.top + rect.height / 2);
-  
-  const maxDist = rect.width / 2 - 10;
+  const maxDist = rect.width / 2 - 12;
   const dist = Math.hypot(dx, dy);
-  
   if (dist > maxDist) { dx = dx / dist * maxDist; dy = dy / dist * maxDist; }
-  
   stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-  keys.x = dx / maxDist;
-  keys.y = dy / maxDist;
+  keys.x = dx / maxDist; keys.y = dy / maxDist;
 }
 function endJoy(e) {
   if (e.changedTouches && e.changedTouches[0].identifier !== joyId) return;
-  joyActive = false;
-  stick.style.transform = 'translate(-50%,-50%)';
-  keys.x = 0; keys.y = 0;
+  joyActive = false; stick.style.transform = 'translate(-50%,-50%)'; keys.x = 0; keys.y = 0;
 }
 joy.addEventListener('touchstart', startJoy, {passive: false});
 joy.addEventListener('touchmove', moveJoy, {passive: false});
 joy.addEventListener('touchend', endJoy, {passive: false});
 joy.addEventListener('mousedown', startJoy);
 
-// Controles Touch (Ataque)
 const btnAtk = document.getElementById('btn-atk');
 btnAtk.addEventListener('touchstart', e => { e.preventDefault(); keys.atk = true; });
 btnAtk.addEventListener('touchend', e => { e.preventDefault(); keys.atk = false; });
 btnAtk.addEventListener('mousedown', e => { e.preventDefault(); keys.atk = true; });
 btnAtk.addEventListener('mouseup', e => { e.preventDefault(); keys.atk = false; });
 
-// Controles Teclado
 window.addEventListener('keydown', e => {
   if (e.code === 'KeyX') keys.atk = true;
   if (['ArrowUp','KeyW'].includes(e.code)) keys.y = -1;
@@ -102,304 +85,359 @@ window.addEventListener('keyup', e => {
   if (['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)) keys.x = 0;
 });
 
-// Mapa e Câmera
+// ===== MAPA E CÂMERA =====
 const MW = 800, MH = 600;
+const TS = 16; // Tamanho do tile (pedaço de chão)
 const cam = { x: 0, y: 0 };
+const player = { x: 400, y: 500, w: 12, h: 18, face: 1, hp: 5, anim: 0 };
+const saci = { x: 600, y: 200, w: 12, h: 18, hp: 6, face: 1, anim: 0 };
 
-// Entidades
-const player = { x: 400, y: 500, w: 12, h: 18, vx: 0, vy: 0, face: 1, hp: 5, inv: 0, atkTimer: 0, anim: 0 };
-const saci = { x: 600, y: 200, w: 12, h: 18, hp: 6, state: 'idle', timer: 0, face: 1, anim: 0 };
+// ===== FUNÇÕES DE RUÍDO =====
+function hash(x, y) {
+  let h = x * 374761393 + y * 668265263;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) & 0xffff) / 0xffff;
+}
+function lerp(a, b, t) { return a + (b - a) * t; }
+function smooth(t) { return t * t * (3 - 2 * t); }
+function noise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const u = smooth(fx), v = smooth(fy);
+  return lerp(lerp(hash(ix, iy), hash(ix+1, iy), u), lerp(hash(ix, iy+1), hash(ix+1, iy+1), u), v);
+}
+function fbm(x, y) { let v = 0, a = 0.5, f = 1; for (let i = 0; i < 3; i++) { v += noise(x*f, y*f) * a; f *= 2; a *= 0.5; } return v; }
 
-// Paleta de Cores (Inspirada na Referência)
-const COL = {
-  grass: ['#6aa84f', '#7bb861', '#5c9843', '#82c96a'], // Variações de grama
-  water: '#4a90c8',
-  sand: '#c3a87c',
-  rock: '#7a7a7a',
-  trunk: '#4a2e1a',
-  trunkShadow: '#2a1a0a'
-};
+// Mapa baseado em Grid (Tiles)
+// 0 = Grama, 1 = Água, 2 = Margem Pedra (Morro)
+const mapGrid = [];
+const mapW = Math.ceil(MW / TS), mapH = Math.ceil(MH / TS);
 
-// Arrays de cenário (Mapa)
-const trees = [
-  // Esquerda (Cerrado)
-  {x:80, y:120, type:'ipe', s:24}, {x:180, y:60, type:'pequi', s:20},
-  {x:120, y:280, type:'buriti', s:26}, {x:220, y:320, type:'samambaia', s:18},
-  {x:60, y:460, type:'ipe', s:22}, {x:250, y:500, type:'pequi', s:20},
-  {x:150, y:580, type:'buriti', s:26},
-  // Direita (Mata Atlântica)
-  {x:520, y:80, type:'acai', s:24}, {x:650, y:120, type:'bananeira', s:22},
-  {x:720, y:60, type:'acai', s:24}, {x:550, y:240, type:'pequi', s:20},
-  {x:700, y:280, type:'ipe', s:22}, {x:600, y:420, type:'acai', s:24},
-  {x:750, y:480, type:'bananeira', s:22}, {x:520, y:550, type:'samambaia', s:18}
+// Rios (Curva aproximada da referência)
+const riverPaths = [
+  {x: 80, y: 0}, {x: 120, y: 100}, {x: 200, y: 180}, {x: 280, y: 240}, 
+  {x: 300, y: 320}, {x: 240, y: 420}, {x: 280, y: 500}, {x: 400, y: 600}
 ];
 
-const riverPoints = [[120,0],[160,100],[260,200],[380,280],[480,360],[580,440],[680,600]];
-const bridge = {x:360, y:270, w:120, h:40};
+// Função para calcular distância de um ponto à linha do rio
+function distToRiver(px, py) {
+  let minDist = 9999;
+  for (let i = 0; i < riverPaths.length - 1; i++) {
+    const p1 = riverPaths[i], p2 = riverPaths[i+1];
+    const l2 = Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2);
+    let t = ((px - p1.x) * (p2.x - p1.x) + (py - p1.y) * (p2.y - p1.y)) / l2;
+    t = Math.max(0, Math.min(1, t));
+    const projX = p1.x + t * (p2.x - p1.x);
+    const projY = p1.y + t * (p2.y - p1.y);
+    const d = Math.hypot(px - projX, py - projY);
+    if (d < minDist) minDist = d;
+  }
+  return minDist;
+}
 
-// Flores e pedras para preencher o cenário
+// Gera o mapa de grid
+for (let y = 0; y < mapH; y++) {
+  mapGrid[y] = [];
+  for (let x = 0; x < mapW; x++) {
+    const px = x * TS, py = y * TS;
+    const dist = distToRiver(px, py);
+    // Variação orgânica na borda do rio
+    const edgeNoise = fbm(px * 0.05, py * 0.05) * 20 - 10; 
+    
+    if (dist < 35 + edgeNoise) mapGrid[y][x] = 1; // Água
+    else if (dist < 55 + edgeNoise) mapGrid[y][x] = 2; // Morro / Margem pedra
+    else mapGrid[y][x] = 0; // Grama
+  }
+}
+
+// ===== DESENHO DO SOLO (AUTO-TILING) =====
+function drawTile(type, variant, sx, sy) {
+  if (type === 0) { // GRAMA
+    ctx.fillStyle = variant % 2 === 0 ? '#5ca846' : '#68b550';
+    ctx.fillRect(sx, sy, TS, TS);
+    // Textura: tufos de grama
+    if (variant % 3 === 0) {
+      ctx.fillStyle = '#488a36'; ctx.fillRect(sx+2, sy+4, 1, 3); ctx.fillRect(sx+3, sy+3, 1, 4);
+      ctx.fillRect(sx+10, sy+10, 1, 3); ctx.fillRect(sx+11, sy+9, 1, 4);
+      ctx.fillStyle = '#7ad666'; ctx.fillRect(sx+6, sy+12, 1, 2);
+    } else if (variant % 3 === 1) {
+      ctx.fillStyle = '#488a36'; ctx.fillRect(sx+8, sy+2, 1, 2); ctx.fillRect(sx+12, sy+8, 1, 3);
+    }
+  } 
+  else if (type === 1) { // ÁGUA
+    ctx.fillStyle = '#3a7da1';
+    ctx.fillRect(sx, sy, TS, TS);
+    // Padrão de ondas da água (Diagonal)
+    const offset = (Math.floor(Date.now() / 300) + variant) % 4;
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    if (offset === 0) ctx.fillRect(sx+4, sy+4, 8, 2);
+    if (offset === 1) ctx.fillRect(sx+2, sy+10, 10, 2);
+    if (offset === 2) ctx.fillRect(sx+6, sy+8, 6, 2);
+  }
+  else if (type === 2) { // MORRO / ROCHA (A borda da água)
+    // Base da rocha
+    ctx.fillStyle = '#7b7e73'; ctx.fillRect(sx, sy, TS, TS);
+    // Textura de pedras
+    ctx.fillStyle = '#5e6158'; 
+    ctx.fillRect(sx, sy+TS-4, TS, 4); // Sombra embaixo
+    ctx.fillRect(sx+TS-4, sy, 4, TS); // Sombra direita
+    // Detalhes de blocos de pedra
+    ctx.fillStyle = '#95988b';
+    ctx.fillRect(sx+2, sy+2, 5, 5); ctx.fillRect(sx+9, sy+6, 5, 6); ctx.fillRect(sx+3, sy+10, 6, 4);
+    ctx.fillStyle = '#4a4d46';
+    ctx.fillRect(sx+7, sy+2, 1, 6); ctx.fillRect(sx+2, sy+7, 6, 1);
+  }
+}
+
+// ===== DESENHO DE DETALHES =====
 const decorations = [];
-for(let i=0; i<80; i++) {
-  decorations.push({
-    x: Math.random() * MW, 
-    y: Math.random() * MH,
-    type: Math.random() > 0.7 ? 'flower' : 'rock',
-    color: ['#ff6688', '#ffcc44', '#ffffff'][Math.floor(Math.random()*3)],
-    size: Math.random() > 0.5 ? 2 : 1
-  });
-}
-
-// Desenho Base (Grama)
-function drawGround() {
-  // Desenha a grama baseada na câmera
-  const startX = Math.floor(cam.x / 32) * 32;
-  const startY = Math.floor(cam.y / 32) * 32;
-
-  for (let x = startX; x < cam.x + W + 32; x += 32) {
-    for (let y = startY; y < cam.y + H + 32; y += 32) {
-      if (x < 0 || y < 0 || x >= MW || y >= MH) continue;
-      
-      // Sorteia uma cor de grama baseada na posição (mantém fixo)
-      const colorIndex = (Math.abs(x * 7 + y * 13)) % COL.grass.length;
-      ctx.fillStyle = COL.grass[colorIndex];
-      ctx.fillRect(x - cam.x, y - cam.y, 32, 32);
-      
-      // Detalhes da grama
-      if (colorIndex === 0) {
-        ctx.fillStyle = 'rgba(255,255,255,0.1)';
-        ctx.fillRect(x - cam.x + 8, y - cam.y + 16, 2, 4);
-        ctx.fillRect(x - cam.x + 20, y - cam.y + 8, 2, 4);
-      }
-    }
+for(let i=0; i<300; i++) {
+  const rx = Math.random() * MW, ry = Math.random() * MH;
+  const gx = Math.floor(rx / TS), gy = Math.floor(ry / TS);
+  // Só coloca decoração se for grama
+  if (mapGrid[gy] && mapGrid[gy][gx] === 0) {
+    decorations.push({
+      x: rx, y: ry,
+      type: Math.random() > 0.7 ? 'flower' : (Math.random() > 0.5 ? 'rock' : 'mushroom'),
+      color: ['#ff6688', '#ffcc44', '#ffffff', '#cc66ff'][Math.floor(Math.random()*4)]
+    });
   }
 }
 
-// Rio e Ponte
-function drawRiver() {
-  ctx.save();
-  ctx.translate(-cam.x, -cam.y); // Move o contexto para o mapa
-  
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.beginPath(); riverPoints.forEach((p,i) => i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
-  
-  // Margens
-  ctx.strokeStyle = COL.sand; ctx.lineWidth = 90; ctx.stroke();
-  ctx.strokeStyle = COL.rock; ctx.lineWidth = 80; ctx.stroke();
-  
-  // Água
-  const time = Date.now() / 400;
-  ctx.strokeStyle = COL.water; ctx.lineWidth = 72; ctx.stroke();
-  
-  // Reflexos na água
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 2;
-  ctx.setLineDash([10, 20]);
-  ctx.lineDashOffset = -time * 30;
-  ctx.stroke();
-  ctx.setLineDash([]);
-  
-  ctx.restore();
-
-  // Ponte
-  ctx.fillStyle = '#5c3a21';
-  ctx.fillRect(bridge.x - cam.x, bridge.y - cam.y, bridge.w, bridge.h);
-  ctx.fillStyle = '#3d2314';
-  for(let i=0; i<bridge.w; i+=8) ctx.fillRect(bridge.x - cam.x + i, bridge.y - cam.y, 2, bridge.h);
-  ctx.fillRect(bridge.x - cam.x, bridge.y - cam.y, bridge.w, 4);
-  ctx.fillRect(bridge.x - cam.x, bridge.y + bridge.h - cam.y - 4, bridge.w, 4);
-}
-
-// Desenho de Árvores
-function drawTree(t) {
-  const tx = t.x - cam.x, ty = t.y - cam.y;
-  if (tx < -60 || tx > W+60 || ty < -60 || ty > H+60) return;
-
-  // Sombra no chão
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.beginPath(); ctx.ellipse(tx, ty, t.s*0.9, t.s*0.35, 0, 0, Math.PI*2); ctx.fill();
-
-  // Tronco
-  ctx.fillStyle = COL.trunk;
-  ctx.fillRect(tx - 3, ty - t.s*0.6, 6, t.s*0.6);
-  ctx.fillStyle = COL.trunkShadow;
-  ctx.fillRect(tx + 1, ty - t.s*0.6, 2, t.s*0.6); // Sombra do tronco
-
-  // Copa (Variação)
-  if (t.type === 'ipe') {
-    ctx.fillStyle = '#d6a614'; ctx.beginPath(); ctx.arc(tx, ty - t.s*0.8, t.s*0.9, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#f2c730'; ctx.beginPath(); ctx.arc(tx - t.s*0.2, ty - t.s*0.9, t.s*0.7, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fce66b'; ctx.beginPath(); ctx.arc(tx - t.s*0.3, ty - t.s*1.0, t.s*0.4, 0, Math.PI*2); ctx.fill();
-  } else if (t.type === 'acai' || t.type === 'buriti') {
-    for (let i = 0; i < 6; i++) {
-      let ang = (i - 2.5) * 0.5;
-      ctx.fillStyle = i%2===0 ? '#2e5a22' : '#3d7a2e';
-      ctx.beginPath(); ctx.ellipse(tx + Math.sin(ang)*t.s*0.8, ty - t.s*1.0 + Math.cos(ang)*t.s*0.3, t.s*0.6, t.s*0.2, ang, 0, Math.PI*2); ctx.fill();
-    }
-  } else {
-    ctx.fillStyle = '#2d5a2a'; ctx.beginPath(); ctx.arc(tx, ty - t.s*0.7, t.s*1.0, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#437a3a'; ctx.beginPath(); ctx.arc(tx - t.s*0.3, ty - t.s*0.8, t.s*0.7, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#5c9843'; ctx.beginPath(); ctx.arc(tx - t.s*0.4, ty - t.s*0.9, t.s*0.4, 0, Math.PI*2); ctx.fill();
-  }
-}
-
-// Desenho de Decorações (Flores/Pedras)
 function drawDecorations() {
   decorations.forEach(d => {
     const dx = d.x - cam.x, dy = d.y - cam.y;
-    if (dx < 0 || dx > W || dy < 0 || dy > H) return;
+    if (dx < -10 || dx > W+10 || dy < -10 || dy > H+10) return;
 
     if (d.type === 'flower') {
-      ctx.fillStyle = d.color; ctx.fillRect(dx, dy, d.size, d.size);
-      ctx.fillStyle = '#fff'; ctx.fillRect(dx, dy, 1, 1);
+      ctx.fillStyle = '#2d5a2a'; ctx.fillRect(dx, dy, 1, 3); // Caule
+      ctx.fillStyle = d.color; ctx.fillRect(dx-1, dy-2, 3, 3); // Pétalas
+      ctx.fillStyle = '#fff'; ctx.fillRect(dx, dy-1, 1, 1); // Brilho
+    } else if (d.type === 'rock') {
+      ctx.fillStyle = '#666'; ctx.fillRect(dx, dy, 4, 3);
+      ctx.fillStyle = '#888'; ctx.fillRect(dx, dy, 3, 2);
     } else {
-      ctx.fillStyle = '#666'; ctx.fillRect(dx, dy, d.size+1, d.size);
-      ctx.fillStyle = '#888'; ctx.fillRect(dx, dy, d.size, d.size-1);
+      ctx.fillStyle = '#8a3a2a'; ctx.fillRect(dx, dy, 2, 4); // Caule
+      ctx.fillStyle = '#c0392b'; ctx.fillRect(dx-1, dy, 4, 2); // Chapéu
+      ctx.fillStyle = '#fff'; ctx.fillRect(dx, dy, 1, 1);
     }
   });
 }
 
-// Desenho do Player
-function drawPlayer() {
-  const px = player.x - cam.x, py = player.y - cam.y;
+// ===== CACHOEIRA (Baseado na Referência) =====
+function drawWaterfall() {
+  const wx = 80, wy = 0; // Topo esquerdo
+  const dx = wx - cam.x, dy = wy - cam.y;
   
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath(); ctx.ellipse(px + 6, py + 18, 8, 3, 0, 0, Math.PI*2); ctx.fill();
-
-  if (player.inv > 0 && Math.floor(player.inv / 4) % 2 === 0) return;
-
-  const walkBob = Math.sin(player.anim) * 1.5;
-  const drawY = py + walkBob;
-
-  // Corpo
-  ctx.fillStyle = '#c0392b'; ctx.fillRect(px + 2, drawY + 6, 8, 8); // Camisa
-  ctx.fillStyle = '#2c3e50'; ctx.fillRect(px + 2, drawY + 14, 8, 4); // Calça
-  ctx.fillStyle = '#e8b98a'; ctx.fillRect(px + 3, drawY + 1, 6, 6); // Rosto
-  ctx.fillStyle = '#2a1a10'; ctx.fillRect(px + 2, drawY - 1, 8, 3); // Cabelo
-  ctx.fillStyle = '#000'; ctx.fillRect(px + (player.face>0?7:3), drawY + 3, 2, 2); // Olho
-
-  // Ataque
-  if (player.atkTimer > 0) {
-    ctx.fillStyle = '#fff';
-    if(player.face > 0) ctx.fillRect(px + 10, drawY + 8, 12, 3);
-    else ctx.fillRect(px - 10, drawY + 8, 12, 3);
+  if (dx > -50 && dx < W+50) {
+    // Bloco de pedra sob a água
+    ctx.fillStyle = '#5e6158';
+    ctx.fillRect(dx - 20, dy, 40, 160);
+    
+    // Queda d'água
+    const time = Date.now() / 100;
+    ctx.fillStyle = '#a4d6f0';
+    ctx.fillRect(dx - 15, dy, 30, 100);
+    
+    // Linhas de velocidade da água
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 30; i++) {
+      const lineY = (i * 15 + time) % 100;
+      ctx.fillRect(dx - 12 + (i%3)*8, dy + lineY, 2, 8);
+    }
+    
+    // Espuma na base
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    ctx.ellipse(dx, dy + 100, 30, 10, 0, 0, Math.PI*2);
+    ctx.fill();
   }
 }
 
-// Desenho do Saci
+// ===== PONTE DE MADEIRA =====
+function drawBridge(x, y, w, h) {
+  const dx = x - cam.x, dy = y - cam.y;
+  ctx.fillStyle = '#6b4c2a'; // Base
+  ctx.fillRect(dx, dy, w, h);
+  
+  // Tábuas
+  ctx.fillStyle = '#8a653d';
+  for(let i=0; i<w; i+=6) {
+    ctx.fillRect(dx + i, dy + 2, 4, h - 4);
+  }
+  
+  // Corrimãos (tábuas escuras)
+  ctx.fillStyle = '#4a2e1a';
+  ctx.fillRect(dx, dy, w, 4);
+  ctx.fillRect(dx, dy + h - 4, w, 4);
+  
+  // Postes
+  ctx.fillStyle = '#2a1a0a';
+  ctx.fillRect(dx - 2, dy - 4, 4, h + 8);
+  ctx.fillRect(dx + w - 2, dy - 4, 4, h + 8);
+}
+
+// ===== ÁRVORES DA REFERÊNCIA =====
+const trees = [];
+for(let i=0; i<60; i++) {
+  const rx = Math.random() * MW, ry = Math.random() * MH;
+  const gx = Math.floor(rx / TS), gy = Math.floor(ry / TS);
+  // Nascem apenas na grama longe do rio
+  if (mapGrid[gy] && mapGrid[gy][gx] === 0 && distToRiver(rx, ry) > 70) {
+    trees.push({
+      x: rx, y: ry, 
+      s: 16 + Math.random() * 12,
+      type: Math.random() > 0.5 ? 'oak' : 'pine'
+    });
+  }
+}
+
+function drawTree(t) {
+  const tx = t.x - cam.x, ty = t.y - cam.y;
+  if (tx < -40 || tx > W+40 || ty < -40 || ty > H+40) return;
+
+  // Sombra elíptica
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(tx, ty, t.s*0.8, t.s*0.3, 0, 0, Math.PI*2); ctx.fill();
+
+  // Tronco com raízes
+  ctx.fillStyle = '#4a2e1a';
+  ctx.fillRect(tx - 4, ty - t.s*0.5, 8, t.s*0.5);
+  // Raízes
+  ctx.fillRect(tx - 7, ty - 2, 4, 2); ctx.fillRect(tx + 3, ty - 2, 4, 2);
+  // Textura do tronco
+  ctx.fillStyle = '#2a1a0a';
+  ctx.fillRect(tx, ty - t.s*0.5, 2, t.s*0.5);
+
+  // Copa (Estilo Redondo da Referência)
+  if (t.type === 'oak') {
+    ctx.fillStyle = '#356b2f'; 
+    ctx.beginPath(); ctx.arc(tx, ty - t.s*0.7, t.s*0.9, 0, Math.PI*2); ctx.fill();
+    
+    ctx.fillStyle = '#468a3c'; // Volume da frente
+    ctx.beginPath(); ctx.arc(tx - t.s*0.2, ty - t.s*0.8, t.s*0.8, 0, Math.PI*2); ctx.fill();
+    
+    // Arbustos menores na copa
+    ctx.beginPath(); ctx.arc(tx - t.s*0.6, ty - t.s*0.5, t.s*0.4, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(tx + t.s*0.5, ty - t.s*0.6, t.s*0.4, 0, Math.PI*2); ctx.fill();
+    
+    // Brilho superior (Luz do sol)
+    ctx.fillStyle = '#65b856'; 
+    ctx.beginPath(); ctx.arc(tx - t.s*0.3, ty - t.s*0.9, t.s*0.35, 0, Math.PI*2); ctx.fill();
+  } else {
+    // Pinheiro (Estilo da referência)
+    for(let i=0; i<3; i++) {
+      const pY = ty - t.s*0.3 - i*t.s*0.3;
+      const pW = t.s * (1 - i*0.25);
+      ctx.fillStyle = i % 2 === 0 ? '#2e5a26' : '#3a7030';
+      ctx.beginPath();
+      ctx.moveTo(tx - pW, pY);
+      ctx.lineTo(tx, pY - t.s*0.5);
+      ctx.lineTo(tx + pW, pY);
+      ctx.fill();
+    }
+  }
+}
+
+// ===== PERSONAGENS (Simples por enquanto) =====
+function drawPlayer() {
+  const px = player.x - cam.x, py = player.y - cam.y;
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(px + 6, py + 18, 8, 3, 0, 0, Math.PI*2); ctx.fill();
+  
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(px + 2, py + 6, 8, 8);
+  ctx.fillStyle = '#2c3e50'; ctx.fillRect(px + 2, py + 14, 8, 4);
+  ctx.fillStyle = '#e8b98a'; ctx.fillRect(px + 3, py + 1, 6, 6);
+  ctx.fillStyle = '#2a1a10'; ctx.fillRect(px + 2, py - 1, 8, 3);
+  ctx.fillStyle = '#000'; ctx.fillRect(px + (player.face>0?7:3), py + 3, 2, 2);
+}
+
 function drawSaci() {
   const sx = saci.x - cam.x, sy = saci.y - cam.y;
-  
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath(); ctx.ellipse(sx + 6, sy + 18, 8, 3, 0, 0, Math.PI*2); ctx.fill();
-
   ctx.fillStyle = '#1a1a1a'; ctx.fillRect(sx + 2, sy + 6, 8, 10);
   ctx.fillStyle = '#3a2318'; ctx.fillRect(sx + 3, sy + 1, 6, 6);
   ctx.fillStyle = '#e74c3c'; ctx.fillRect(sx + 3, sy - 2, 6, 4);
   ctx.fillStyle = '#ffcc00'; ctx.fillRect(sx + (saci.face>0?7:3), sy + 3, 2, 2);
-
-  // Barra de vida
-  ctx.fillStyle = 'red'; ctx.fillRect(sx - 4, sy - 10, 18 * (saci.hp / 6), 2);
 }
 
-// HUD
+// ===== HUD =====
 function drawHUD() {
-  // Vida
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(5, 5, 60, 16);
   for (let i = 0; i < 5; i++) {
     ctx.fillStyle = i < player.hp ? '#ff3838' : '#2a1010';
     ctx.fillRect(10 + i*10, 10, 6, 6);
   }
-  
-  // Mini-mapa
-  const mx = W - 55, my = 5;
-  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(mx, my, 50, 40);
-  ctx.strokeStyle = '#4a90c8'; ctx.lineWidth = 2; ctx.beginPath();
-  riverPoints.forEach((p,i) => {
-    const px = mx + (p[0] / MW) * 50, py = my + (p[1] / MH) * 40;
-    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-  });
-  ctx.stroke();
-  // Pontos
-  ctx.fillStyle = '#fff'; ctx.fillRect(mx + (player.x/MW)*50, my + (player.y/MH)*40, 2, 2);
-  ctx.fillStyle = '#f00'; ctx.fillRect(mx + (saci.x/MW)*50, my + (saci.y/MH)*40, 2, 2);
 }
 
-// Atualização Lógica
+// ===== LOOP PRINCIPAL =====
 function update() {
-  // Movimento do jogador
   let moveX = keys.x, moveY = keys.y;
   let mag = Math.hypot(moveX, moveY);
   if (mag > 0) {
     moveX /= mag; moveY /= mag;
-    player.x += moveX * 2;
-    player.y += moveY * 2;
+    player.x += moveX * 2.5; player.y += moveY * 2.5;
     player.face = moveX >= 0 ? 1 : -1;
     player.anim += 0.2;
   }
-
-  // Limites
   player.x = Math.max(0, Math.min(MW - player.w, player.x));
   player.y = Math.max(0, Math.min(MH - player.h, player.y));
 
-  // Câmera segue o jogador suavemente
+  // Câmera
   cam.x += (player.x - W/2 + player.w/2 - cam.x) * 0.1;
   cam.y += (player.y - H/2 + player.h/2 - cam.y) * 0.1;
   cam.x = Math.max(0, Math.min(MW - W, cam.x));
   cam.y = Math.max(0, Math.min(MH - H, cam.y));
 
-  // Ataque
-  if (keys.atk && player.atkTimer <= 0) {
-    player.atkTimer = 15;
-    if (saci.hp > 0 && Math.abs(player.x - saci.x) < 35 && Math.abs(player.y - saci.y) < 35) {
-      saci.hp--;
-      saci.x += (player.face > 0 ? 20 : -20);
-      if (saci.hp <= 0) setTimeout(() => alert("Você derrotou o Saci!"), 100);
-    }
-  }
-  if (player.atkTimer > 0) player.atkTimer--;
-  if (player.inv > 0) player.inv--;
-
-  // IA do Saci
+  // IA do Saci (segue o jogador)
   if (saci.hp > 0) {
-    let dx = player.x - saci.x;
-    let dy = player.y - saci.y;
+    let dx = player.x - saci.x, dy = player.y - saci.y;
     let dist = Math.hypot(dx, dy);
     if (dist < 150) {
-      saci.x += (dx / dist) * 1;
-      saci.y += (dy / dist) * 1;
+      saci.x += (dx / dist) * 1.2; saci.y += (dy / dist) * 1.2;
       saci.face = dx > 0 ? 1 : -1;
-      saci.anim += 0.1;
-      
-      if (dist < 25 && player.inv <= 0) {
-        player.hp--;
-        player.inv = 60;
-        player.x -= (dx / dist) * 30;
-        player.y -= (dy / dist) * 30;
-      }
     }
   }
 }
 
-// Desenho Global
 function draw() {
-  // Limpa fundo (Fora do mapa)
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, W, H);
+  // Limpa tela
+  ctx.fillStyle = '#2a1f15'; ctx.fillRect(0, 0, W, H);
 
-  drawGround();
-  drawRiver();
+  // 1. Desenha Chão Baseado em Tiles
+  const startX = Math.max(0, Math.floor(cam.x / TS));
+  const endX = Math.min(mapW, Math.ceil((cam.x + W) / TS));
+  const startY = Math.max(0, Math.floor(cam.y / TS));
+  const endY = Math.min(mapH, Math.ceil((cam.y + H) / TS));
+
+  for (let y = startY; y < endY; y++) {
+    for (let x = startX; x < endX; x++) {
+      const type = mapGrid[y][x];
+      const sx = x * TS - cam.x;
+      const sy = y * TS - cam.y;
+      const variant = Math.floor(hash(x, y) * 10);
+      drawTile(type, variant, sx, sy);
+    }
+  }
+
+  // 2. Objetos com Profundidade
+  drawWaterfall();
+  drawDecorations();
   
-  // Sorteia ordem de desenho para sobrepor corretamente
+  // Ordenar árvores, ponte, player e saci por Y
   let renderList = trees.map(t => ({ y: t.y, draw: () => drawTree(t) }));
+  
+  // Ponte (Desenhada no ponto exato do rio)
+  renderList.push({ y: 320, draw: () => drawBridge(260, 240, 80, 20) });
+  
   renderList.push({ y: saci.y, draw: drawSaci });
   renderList.push({ y: player.y, draw: drawPlayer });
   
   renderList.sort((a,b) => a.y - b.y).forEach(obj => obj.draw());
-  
-  drawDecorations();
+
+  // 3. HUD
   drawHUD();
 }
 
-// Loop principal
 function gameLoop() {
   update();
   draw();
