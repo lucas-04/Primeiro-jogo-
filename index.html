@@ -7,13 +7,13 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { width:100%; height:100%; background:#000; overflow:hidden; touch-action:none; user-select:none; font-family:monospace; }
-  #game-container { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#1a1a1a; }
+  #game-container { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0a0a0a; }
   canvas { image-rendering:pixelated; image-rendering:crisp-edges; background:#000; display:block; width:100%; max-width:100vw; max-height:70vh; box-shadow:0 0 20px rgba(0,0,0,0.8); }
   
-  #controls { position:fixed; bottom:0; left:0; right:0; height:30vh; min-height:150px; max-height:250px; display:flex; justify-content:space-between; align-items:flex-end; padding:10px 20px calc(20px + env(safe-area-inset-bottom)); pointer-events:none; z-index:10; }
+  #controls { position:fixed; bottom:0; left:0; right:0; height:35vh; min-height:160px; max-height:280px; display:flex; justify-content:space-between; align-items:flex-end; padding:10px 20px calc(20px + env(safe-area-inset-bottom)); pointer-events:none; z-index:10; }
   
-  #joystick { width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,0.1); border:2px solid rgba(255,255,255,0.3); position:relative; pointer-events:auto; touch-action:none; }
-  #stick { width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,0.5); position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; box-shadow:0 0 10px rgba(0,0,0,0.5); }
+  #joystick { width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.3); position:relative; pointer-events:auto; touch-action:none; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
+  #stick { width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,0.4); position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; box-shadow:0 0 10px rgba(0,0,0,0.5); }
   
   .btn-atk { width:80px; height:80px; border-radius:50%; background:rgba(200,60,45,0.7); border:2px solid rgba(255,140,110,0.8); color:white; font-size:32px; display:flex; align-items:center; justify-content:center; pointer-events:auto; touch-action:none; box-shadow:0 4px 10px rgba(0,0,0,0.5); }
   .btn-atk:active { background:rgba(255,220,80,0.9); }
@@ -44,8 +44,7 @@ let joyActive = false, joyId = null;
 
 // Controles Touch (Joystick)
 function startJoy(e) {
-  e.preventDefault();
-  joyActive = true;
+  e.preventDefault(); joyActive = true;
   joyId = e.changedTouches ? e.changedTouches[0].identifier : 'mouse';
   moveJoy(e);
 }
@@ -111,104 +110,120 @@ const cam = { x: 0, y: 0 };
 const player = { x: 400, y: 500, w: 12, h: 18, vx: 0, vy: 0, face: 1, hp: 5, inv: 0, atkTimer: 0, anim: 0 };
 const saci = { x: 600, y: 200, w: 12, h: 18, hp: 6, state: 'idle', timer: 0, face: 1, anim: 0 };
 
-// Cores do Bioma
+// Paleta de Cores (Inspirada na Referência)
 const COL = {
-  grass1: '#4c7c3c', grass2: '#588a45', grass3: '#3e692f',
-  water1: '#2b6494', water2: '#3579b0', water3: '#1e4b73',
-  sand: '#b89b72', rock: '#6e6b64',
-  treeTrunk: '#3d2314', treeTrunkL: '#5c361f'
+  grass: ['#6aa84f', '#7bb861', '#5c9843', '#82c96a'], // Variações de grama
+  water: '#4a90c8',
+  sand: '#c3a87c',
+  rock: '#7a7a7a',
+  trunk: '#4a2e1a',
+  trunkShadow: '#2a1a0a'
 };
 
-// Arrays de cenário
+// Arrays de cenário (Mapa)
 const trees = [
-  // Cerrado Esquerda
-  {x:100, y:150, type:'ipe', s:22}, {x:200, y:80, type:'pequi', s:18},
-  {x:50, y:300, type:'buriti', s:26}, {x:180, y:350, type:'samambaia', s:16},
-  {x:120, y:500, type:'ipe', s:20}, {x:250, y:550, type:'pequi', s:18},
-  // Mata Atlântica Direita
-  {x:550, y:100, type:'acai', s:24}, {x:680, y:80, type:'bananeira', s:22},
-  {x:500, y:250, type:'pequi', s:20}, {x:750, y:220, type:'ipe', s:22},
-  {x:600, y:400, type:'acai', s:24}, {x:720, y:500, type:'bananeira', s:22},
-  {x:520, y:550, type:'samambaia', s:18}
+  // Esquerda (Cerrado)
+  {x:80, y:120, type:'ipe', s:24}, {x:180, y:60, type:'pequi', s:20},
+  {x:120, y:280, type:'buriti', s:26}, {x:220, y:320, type:'samambaia', s:18},
+  {x:60, y:460, type:'ipe', s:22}, {x:250, y:500, type:'pequi', s:20},
+  {x:150, y:580, type:'buriti', s:26},
+  // Direita (Mata Atlântica)
+  {x:520, y:80, type:'acai', s:24}, {x:650, y:120, type:'bananeira', s:22},
+  {x:720, y:60, type:'acai', s:24}, {x:550, y:240, type:'pequi', s:20},
+  {x:700, y:280, type:'ipe', s:22}, {x:600, y:420, type:'acai', s:24},
+  {x:750, y:480, type:'bananeira', s:22}, {x:520, y:550, type:'samambaia', s:18}
 ];
 
 const riverPoints = [[120,0],[160,100],[260,200],[380,280],[480,360],[580,440],[680,600]];
 const bridge = {x:360, y:270, w:120, h:40};
 
-// Função de Desenho Base
-function draw() {
-  // Limpa e desenha fundo (Grama)
-  ctx.fillStyle = COL.grass1;
-  ctx.fillRect(0, 0, W, H);
+// Flores e pedras para preencher o cenário
+const decorations = [];
+for(let i=0; i<80; i++) {
+  decorations.push({
+    x: Math.random() * MW, 
+    y: Math.random() * MH,
+    type: Math.random() > 0.7 ? 'flower' : 'rock',
+    color: ['#ff6688', '#ffcc44', '#ffffff'][Math.floor(Math.random()*3)],
+    size: Math.random() > 0.5 ? 2 : 1
+  });
+}
 
-  // Câmera
-  cam.x = player.x - W/2 + player.w/2;
-  cam.y = player.y - H/2 + player.h/2;
-  cam.x = Math.max(0, Math.min(MW - W, cam.x));
-  cam.y = Math.max(0, Math.min(MH - H, cam.y));
+// Desenho Base (Grama)
+function drawGround() {
+  // Desenha a grama baseada na câmera
+  const startX = Math.floor(cam.x / 32) * 32;
+  const startY = Math.floor(cam.y / 32) * 32;
 
-  // Efeito de textura na grama
-  for(let i = 0; i < W; i+=16) {
-    for(let j = 0; j < H; j+=16) {
-      if((i+j)%32 === 0) { ctx.fillStyle = COL.grass2; ctx.fillRect(i, j, 16, 16); }
-      if((i+j)%48 === 0) { ctx.fillStyle = COL.grass3; ctx.fillRect(i+4, j+4, 8, 8); }
+  for (let x = startX; x < cam.x + W + 32; x += 32) {
+    for (let y = startY; y < cam.y + H + 32; y += 32) {
+      if (x < 0 || y < 0 || x >= MW || y >= MH) continue;
+      
+      // Sorteia uma cor de grama baseada na posição (mantém fixo)
+      const colorIndex = (Math.abs(x * 7 + y * 13)) % COL.grass.length;
+      ctx.fillStyle = COL.grass[colorIndex];
+      ctx.fillRect(x - cam.x, y - cam.y, 32, 32);
+      
+      // Detalhes da grama
+      if (colorIndex === 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.1)';
+        ctx.fillRect(x - cam.x + 8, y - cam.y + 16, 2, 4);
+        ctx.fillRect(x - cam.x + 20, y - cam.y + 8, 2, 4);
+      }
     }
   }
+}
 
-  // Rio
+// Rio e Ponte
+function drawRiver() {
   ctx.save();
-  ctx.translate(-cam.x, -cam.y);
+  ctx.translate(-cam.x, -cam.y); // Move o contexto para o mapa
   
-  // Margens
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath(); riverPoints.forEach((p,i) => i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
-  ctx.strokeStyle = COL.sand; ctx.lineWidth = 80; ctx.stroke();
-  ctx.strokeStyle = COL.rock; ctx.lineWidth = 70; ctx.stroke();
   
-  // Água com animação
-  const time = Date.now() / 500;
-  ctx.strokeStyle = COL.water1; ctx.lineWidth = 64; ctx.stroke();
+  // Margens
+  ctx.strokeStyle = COL.sand; ctx.lineWidth = 90; ctx.stroke();
+  ctx.strokeStyle = COL.rock; ctx.lineWidth = 80; ctx.stroke();
   
-  ctx.beginPath(); riverPoints.forEach((p,i) => i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
-  ctx.strokeStyle = COL.water2; ctx.lineWidth = 64; ctx.setLineDash([15, 25]);
-  ctx.lineDashOffset = -time * 20; ctx.stroke();
-  ctx.setLineDash([]); // Reset
+  // Água
+  const time = Date.now() / 400;
+  ctx.strokeStyle = COL.water; ctx.lineWidth = 72; ctx.stroke();
+  
+  // Reflexos na água
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 2;
+  ctx.setLineDash([10, 20]);
+  ctx.lineDashOffset = -time * 30;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
   ctx.restore();
 
   // Ponte
   ctx.fillStyle = '#5c3a21';
   ctx.fillRect(bridge.x - cam.x, bridge.y - cam.y, bridge.w, bridge.h);
   ctx.fillStyle = '#3d2314';
-  for(let i=0; i<bridge.w; i+=10) ctx.fillRect(bridge.x - cam.x + i, bridge.y - cam.y, 2, bridge.h);
+  for(let i=0; i<bridge.w; i+=8) ctx.fillRect(bridge.x - cam.x + i, bridge.y - cam.y, 2, bridge.h);
   ctx.fillRect(bridge.x - cam.x, bridge.y - cam.y, bridge.w, 4);
   ctx.fillRect(bridge.x - cam.x, bridge.y + bridge.h - cam.y - 4, bridge.w, 4);
-
-  // Árvores e Personagens (Ordenação por Y)
-  let renderList = trees.map(t => ({ y: t.y, draw: () => drawTree(t) }));
-  renderList.push({ y: saci.y, draw: drawSaci });
-  renderList.push({ y: player.y, draw: drawPlayer });
-  
-  renderList.sort((a,b) => a.y - b.y).forEach(obj => obj.draw());
-
-  drawHUD();
 }
 
-// Desenho de Árvores (Melhorado)
+// Desenho de Árvores
 function drawTree(t) {
   const tx = t.x - cam.x, ty = t.y - cam.y;
-  if (tx < -50 || tx > W+50 || ty < -50 || ty > H+50) return;
+  if (tx < -60 || tx > W+60 || ty < -60 || ty > H+60) return;
 
-  // Sombra
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath(); ctx.ellipse(tx, ty, t.s*0.8, t.s*0.3, 0, 0, Math.PI*2); ctx.fill();
+  // Sombra no chão
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath(); ctx.ellipse(tx, ty, t.s*0.9, t.s*0.35, 0, 0, Math.PI*2); ctx.fill();
 
   // Tronco
-  ctx.fillStyle = COL.treeTrunk;
+  ctx.fillStyle = COL.trunk;
   ctx.fillRect(tx - 3, ty - t.s*0.6, 6, t.s*0.6);
-  ctx.fillStyle = COL.treeTrunkL;
-  ctx.fillRect(tx - 2, ty - t.s*0.6, 2, t.s*0.6);
+  ctx.fillStyle = COL.trunkShadow;
+  ctx.fillRect(tx + 1, ty - t.s*0.6, 2, t.s*0.6); // Sombra do tronco
 
-  // Copa
+  // Copa (Variação)
   if (t.type === 'ipe') {
     ctx.fillStyle = '#d6a614'; ctx.beginPath(); ctx.arc(tx, ty - t.s*0.8, t.s*0.9, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = '#f2c730'; ctx.beginPath(); ctx.arc(tx - t.s*0.2, ty - t.s*0.9, t.s*0.7, 0, Math.PI*2); ctx.fill();
@@ -219,27 +234,42 @@ function drawTree(t) {
       ctx.fillStyle = i%2===0 ? '#2e5a22' : '#3d7a2e';
       ctx.beginPath(); ctx.ellipse(tx + Math.sin(ang)*t.s*0.8, ty - t.s*1.0 + Math.cos(ang)*t.s*0.3, t.s*0.6, t.s*0.2, ang, 0, Math.PI*2); ctx.fill();
     }
-    ctx.fillStyle = '#0a0a0a'; ctx.fillRect(tx-2, ty-t.s*0.9, 4, t.s*0.9);
   } else {
     ctx.fillStyle = '#2d5a2a'; ctx.beginPath(); ctx.arc(tx, ty - t.s*0.7, t.s*1.0, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = '#437a3a'; ctx.beginPath(); ctx.arc(tx - t.s*0.3, ty - t.s*0.8, t.s*0.7, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#5c9843'; ctx.beginPath(); ctx.arc(tx - t.s*0.4, ty - t.s*0.9, t.s*0.4, 0, Math.PI*2); ctx.fill();
   }
+}
+
+// Desenho de Decorações (Flores/Pedras)
+function drawDecorations() {
+  decorations.forEach(d => {
+    const dx = d.x - cam.x, dy = d.y - cam.y;
+    if (dx < 0 || dx > W || dy < 0 || dy > H) return;
+
+    if (d.type === 'flower') {
+      ctx.fillStyle = d.color; ctx.fillRect(dx, dy, d.size, d.size);
+      ctx.fillStyle = '#fff'; ctx.fillRect(dx, dy, 1, 1);
+    } else {
+      ctx.fillStyle = '#666'; ctx.fillRect(dx, dy, d.size+1, d.size);
+      ctx.fillStyle = '#888'; ctx.fillRect(dx, dy, d.size, d.size-1);
+    }
+  });
 }
 
 // Desenho do Player
 function drawPlayer() {
   const px = player.x - cam.x, py = player.y - cam.y;
   
-  // Sombra
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath(); ctx.ellipse(px + 6, py + 18, 8, 3, 0, 0, Math.PI*2); ctx.fill();
 
   if (player.inv > 0 && Math.floor(player.inv / 4) % 2 === 0) return;
 
-  const walkBob = Math.sin(player.anim) * 1;
+  const walkBob = Math.sin(player.anim) * 1.5;
   const drawY = py + walkBob;
 
-  // Corpo (Pixel Art Manual)
+  // Corpo
   ctx.fillStyle = '#c0392b'; ctx.fillRect(px + 2, drawY + 6, 8, 8); // Camisa
   ctx.fillStyle = '#2c3e50'; ctx.fillRect(px + 2, drawY + 14, 8, 4); // Calça
   ctx.fillStyle = '#e8b98a'; ctx.fillRect(px + 3, drawY + 1, 6, 6); // Rosto
@@ -249,8 +279,8 @@ function drawPlayer() {
   // Ataque
   if (player.atkTimer > 0) {
     ctx.fillStyle = '#fff';
-    if(player.face > 0) ctx.fillRect(px + 10, drawY + 8, 10, 3);
-    else ctx.fillRect(px - 8, drawY + 8, 10, 3);
+    if(player.face > 0) ctx.fillRect(px + 10, drawY + 8, 12, 3);
+    else ctx.fillRect(px - 10, drawY + 8, 12, 3);
   }
 }
 
@@ -258,17 +288,16 @@ function drawPlayer() {
 function drawSaci() {
   const sx = saci.x - cam.x, sy = saci.y - cam.y;
   
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath(); ctx.ellipse(sx + 6, sy + 18, 8, 3, 0, 0, Math.PI*2); ctx.fill();
 
-  // Corpo
   ctx.fillStyle = '#1a1a1a'; ctx.fillRect(sx + 2, sy + 6, 8, 10);
-  ctx.fillStyle = '#3a2318'; ctx.fillRect(sx + 3, sy + 1, 6, 6); // Rosto
-  ctx.fillStyle = '#e74c3c'; ctx.fillRect(sx + 3, sy - 2, 6, 4); // Gorro
-  ctx.fillStyle = '#ffcc00'; ctx.fillRect(sx + (saci.face>0?7:3), sy + 3, 2, 2); // Olho
+  ctx.fillStyle = '#3a2318'; ctx.fillRect(sx + 3, sy + 1, 6, 6);
+  ctx.fillStyle = '#e74c3c'; ctx.fillRect(sx + 3, sy - 2, 6, 4);
+  ctx.fillStyle = '#ffcc00'; ctx.fillRect(sx + (saci.face>0?7:3), sy + 3, 2, 2);
 
-  // Barra de Vida Saci
-  ctx.fillStyle = 'red'; ctx.fillRect(sx - 5, sy - 10, 20 * (saci.hp / 6), 2);
+  // Barra de vida
+  ctx.fillStyle = 'red'; ctx.fillRect(sx - 4, sy - 10, 18 * (saci.hp / 6), 2);
 }
 
 // HUD
@@ -289,20 +318,20 @@ function drawHUD() {
     i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
   });
   ctx.stroke();
-  // Pontos no mapa
+  // Pontos
   ctx.fillStyle = '#fff'; ctx.fillRect(mx + (player.x/MW)*50, my + (player.y/MH)*40, 2, 2);
   ctx.fillStyle = '#f00'; ctx.fillRect(mx + (saci.x/MW)*50, my + (saci.y/MH)*40, 2, 2);
 }
 
-// Loop de Update
+// Atualização Lógica
 function update() {
-  // Movimento
+  // Movimento do jogador
   let moveX = keys.x, moveY = keys.y;
   let mag = Math.hypot(moveX, moveY);
   if (mag > 0) {
     moveX /= mag; moveY /= mag;
-    player.x += moveX * 1.8;
-    player.y += moveY * 1.8;
+    player.x += moveX * 2;
+    player.y += moveY * 2;
     player.face = moveX >= 0 ? 1 : -1;
     player.anim += 0.2;
   }
@@ -311,45 +340,73 @@ function update() {
   player.x = Math.max(0, Math.min(MW - player.w, player.x));
   player.y = Math.max(0, Math.min(MH - player.h, player.y));
 
+  // Câmera segue o jogador suavemente
+  cam.x += (player.x - W/2 + player.w/2 - cam.x) * 0.1;
+  cam.y += (player.y - H/2 + player.h/2 - cam.y) * 0.1;
+  cam.x = Math.max(0, Math.min(MW - W, cam.x));
+  cam.y = Math.max(0, Math.min(MH - H, cam.y));
+
   // Ataque
   if (keys.atk && player.atkTimer <= 0) {
     player.atkTimer = 15;
-    // Checa colisão com Saci
-    if (saci.hp > 0 && Math.abs(player.x - saci.x) < 30 && Math.abs(player.y - saci.y) < 30) {
+    if (saci.hp > 0 && Math.abs(player.x - saci.x) < 35 && Math.abs(player.y - saci.y) < 35) {
       saci.hp--;
-      saci.x += (player.face > 0 ? 15 : -15); // Knockback
+      saci.x += (player.face > 0 ? 20 : -20);
       if (saci.hp <= 0) setTimeout(() => alert("Você derrotou o Saci!"), 100);
     }
   }
   if (player.atkTimer > 0) player.atkTimer--;
   if (player.inv > 0) player.inv--;
 
-  // IA Simples Saci
+  // IA do Saci
   if (saci.hp > 0) {
     let dx = player.x - saci.x;
     let dy = player.y - saci.y;
     let dist = Math.hypot(dx, dy);
     if (dist < 150) {
-      saci.x += (dx / dist) * 0.8;
-      saci.y += (dy / dist) * 0.8;
+      saci.x += (dx / dist) * 1;
+      saci.y += (dy / dist) * 1;
       saci.face = dx > 0 ? 1 : -1;
       saci.anim += 0.1;
       
       if (dist < 25 && player.inv <= 0) {
         player.hp--;
         player.inv = 60;
-        player.x -= (dx / dist) * 30; // Empurrão
+        player.x -= (dx / dist) * 30;
         player.y -= (dy / dist) * 30;
       }
     }
   }
-
-  draw();
-  requestAnimationFrame(update);
 }
 
-// Inicia o jogo
-update();
+// Desenho Global
+function draw() {
+  // Limpa fundo (Fora do mapa)
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  drawGround();
+  drawRiver();
+  
+  // Sorteia ordem de desenho para sobrepor corretamente
+  let renderList = trees.map(t => ({ y: t.y, draw: () => drawTree(t) }));
+  renderList.push({ y: saci.y, draw: drawSaci });
+  renderList.push({ y: player.y, draw: drawPlayer });
+  
+  renderList.sort((a,b) => a.y - b.y).forEach(obj => obj.draw());
+  
+  drawDecorations();
+  drawHUD();
+}
+
+// Loop principal
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
 </script>
 </body>
 </html>
