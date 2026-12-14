@@ -4,18 +4,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d0a14;--ink:#f1e9ff;--gold:#ffd166}
+:root{--bg:#120a1e;--ink:#f8f0ff;--gold:#ffd56a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:'Press Start 2P',monospace;color:var(--ink)}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-#ui{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(10,6,20,.88);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);text-align:center;z-index:5}
-h1{font-size:clamp(14px,3.6vw,26px);margin:0;color:var(--gold);text-shadow:3px 3px 0 #5a2a00}
-p{font-size:9px;line-height:1.8;margin:0}
-.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.card{background:linear-gradient(180deg,#2a1f42,#1a1430);border:3px solid #6d55a8;color:var(--ink);font:inherit;font-size:8px;line-height:1.7;padding:12px 10px;width:min(29vw,180px);cursor:pointer;touch-action:manipulation;border-radius:4px;box-shadow:0 4px 0 #1a0f2a,0 0 20px rgba(109,85,168,.25)}
-.card:active{background:#3a2a62;border-color:var(--gold);transform:translateY(2px);box-shadow:0 2px 0 #1a0f2a}
-.card b{display:block;font-size:10px;color:var(--gold);margin:6px 0}
-.card img{width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5))}
+#ui{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:rgba(12,6,24,.92);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);text-align:center;z-index:5}
+h1{font-size:clamp(16px,4vw,28px);margin:0;color:var(--gold);text-shadow:3px 3px 0 #5a2a00,0 0 18px rgba(255,213,106,.4)}
+p{font-size:9px;line-height:1.85;margin:0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.card{background:linear-gradient(165deg,#3a2860,#1e1538);border:3px solid #9b7ad8;color:var(--ink);font:inherit;font-size:8px;line-height:1.7;padding:14px 10px;width:min(30vw,190px);cursor:pointer;touch-action:manipulation;border-radius:12px;box-shadow:0 5px 0 #160e28,0 0 28px rgba(155,122,216,.35)}
+.card:active{background:#4a3678;border-color:var(--gold);transform:translateY(3px);box-shadow:0 2px 0 #160e28}
+.card b{display:block;font-size:10px;color:var(--gold);margin:8px 0 4px}
+.card img{width:72px;height:72px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4))}
 #ctl{position:fixed;inset:0;pointer-events:none;z-index:2}
 .btn{position:fixed;pointer-events:auto;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(0,0,0,.35),inset 0 0 12px rgba(255,255,255,.08)}
 .btn.on{background:rgba(255,255,255,.38);border-color:rgba(255,255,255,.8)}
@@ -51,81 +51,65 @@ function mk(rows,pal,sc=1,flip=false){
 }
 function white(c){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);return o}
 const sp=(r,p,s=1)=>{const c=mk(r,p,s,false),f=mk(r,p,s,true);return{c,f,w:white(c),wf:white(f)}};
-const K='#120c1c';
+const K='#1a1025';
 
-/* Heróis 16x16 com silhuetas totalmente distintas e 2 frames de animação */
+/* ===== HERÓIS CHIBI (cabeça grande, fofos) ===== */
 const WAR_1=[
-"......kkkk......",
-".....kRRRRk.....",
-"....kRRRRRRk....",
-"...kHHHHHHHHk...",
-"..kHhhhhhhhHHk..",
-"..kHkkkkkkkkHk..",
-"..kHSSSkkSSSHk..",
-"..kSSSSSSSSSSk..",
-".kAAMMMMMMMMAAk.",
-"kAAAMRRRRRRMAAAk",
-"kA.kMMMMMMMMk.Ak",
-".k.kMMMMMMMMk.k.",
-"...kMMMkkMMMk...",
-"...kMMk..kMMk...",
-"..kbbk....kbbk..",
-"..kkkk....kkkk.."
+".....kkkkkk.....",
+"....kHHHHHHk....",
+"...kHhhhhhhHk...",
+"...kHkkkkkkHk...",
+"...kHSSeSSeHk...",
+"...kHSSSSSSHk...",
+"....kSSSSSSk....",
+"...kMMMMMMMMk...",
+"..kMMMRRRMMMk...",
+"..kMMkMMMMkMk...",
+"...kMMk.kMMk....",
+"...kbbk.kbbk...."
 ];
 const WAR_2=[
-"................",
 "......kkkk......",
-".....kRRRRk.....",
-"....kRRRRRRk....",
-"...kHHHHHHHHk...",
-"..kHhhhhhhhHHk..",
-"..kHkkkkkkkkHk..",
-"..kHSSSkkSSSHk..",
-"..kSSSSSSSSSSk..",
-".kAAMMMMMMMMAAk.",
-"kAAAMRRRRRRMAAAk",
-"kA.kMMMMMMMMk.Ak",
-".k.kMMMMMMMMk.k.",
-"...kMMMkkMMMk...",
-"..kbbk....kbbk..",
-"..kkkk....kkkk.."
+".....kHHHHHk....",
+"....kHhhhhhHk...",
+"....kHkkkkkHk...",
+"....kHSSeSeHk...",
+"....kHSSSSSHk...",
+".....kSSSSSk....",
+"....kMMMMMMMk...",
+"...kMMMRRMMMk...",
+"...kMMkMMMkMk...",
+"....kMMk.kMMk...",
+"...kbbk..kbbk..."
 ];
 
 const ARC_1=[
-".....kkkkkk.....",
-"....kGGGGGGk....",
-"...kGggggggGk...",
-"..kGGGGGGGGGGk..",
-".kGGkSSSSSSkGGk.",
-".kGkSSeSSeSSkGk.",
-"..kSSSSSSSSSSk..",
-".kBBBLLLLLLBBBk.",
-"kBBBBLLYYLLBBBBk",
-"kBB.kLLLLLLk.BBk",
-".k..kLLLLLLk..k.",
-"....kBBBBBBk....",
-"....kBBkkBBk....",
-"...kbbk..kbbk...",
-"...kkkk..kkkk...",
-"................"
+"......kkkk......",
+".....kGGGGk.....",
+"....kGggggGk....",
+"...kGGkkkkGGk...",
+"...kGSSeSSeGk...",
+"...kGSSSSSSGk...",
+"....kSSSSSSk....",
+"...kBBBBBBBBk...",
+"..kBBBYYBBBBk...",
+"..kBBkBBBBkBk...",
+"...kBBk.kBBk....",
+"...kbbk.kbbk...."
 ];
 const ARC_2=[
-"................",
-".....kkkkkk.....",
-"....kGGGGGGk....",
-"...kGggggggGk...",
-"..kGGGGGGGGGGk..",
-".kGGkSSSSSSkGGk.",
-".kGkSSeSSeSSkGk.",
-"..kSSSSSSSSSSk..",
-".kBBBLLLLLLBBBk.",
-"kBBBBLLYYLLBBBBk",
-"kBB.kLLLLLLk.BBk",
-"....kBBBBBBk....",
-"...kbbk..kbbk...",
-"...kkkk..kkkk...",
-"................",
-"................"
+".......kk.......",
+"......kGGGk.....",
+".....kGgggGk....",
+"....kGGkkkGGk...",
+"....kGSSeSeGk...",
+"....kGSSSSSGk...",
+".....kSSSSSk....",
+"....kBBBBBBBk...",
+"...kBBBYYBBBk...",
+"...kBBkBBBkBk...",
+"....kBBk.kBBk...",
+"...kbbk..kbbk..."
 ];
 
 const MAG_1=[
@@ -133,249 +117,198 @@ const MAG_1=[
 "......kPPk......",
 ".....kPppPk.....",
 "....kPPPPPPk....",
-"...kPppppppPk...",
-".kkkkkkkkkkkkkk.",
-"...kSSSSSSSSk...",
-"...kSSeSSeSSk...",
+"...kPkkkkkkPk...",
+"...kPSSeSSePk...",
+"...kPSSSSSSPk...",
 "....kSSSSSSk....",
-"..kUUUUUUUUUUk..",
-".kUUUUYYYYUUUUk.",
-"kUUUU.UUUU.UUUUk",
-"kUUU.kUUUUk.UUUk",
-".kk..kUUUUk..kk.",
-"....kUUUUUUk....",
-"....kkkkkkkk...."
+"...kUUUUUUUUk...",
+"..kUUUYYUUUUk...",
+"..kUUkUUUUkUk...",
+"...kUUk.kUUk....",
+"...kbbk.kbbk...."
 ];
 const MAG_2=[
-"................",
-".......kk.......",
-"......kPPk......",
-".....kPppPk.....",
-"....kPPPPPPk....",
-"...kPppppppPk...",
-".kkkkkkkkkkkkkk.",
-"...kSSSSSSSSk...",
-"...kSSeSSeSSk...",
-"....kSSSSSSk....",
-"..kUUUUUUUUUUk..",
-".kUUUUYYYYUUUUk.",
-"kUUUU.UUUU.UUUUk",
-".kk..kUUUUk..kk.",
-"....kUUUUUUk....",
-"....kkkkkkkk...."
+"........k.......",
+".......kPk......",
+"......kPpPk.....",
+".....kPPPPPk....",
+"....kPkkkkkPk...",
+"....kPSSeSePk...",
+"....kPSSSSSPk...",
+".....kSSSSSk....",
+"....kUUUUUUUk...",
+"...kUUUYYUUUk...",
+"...kUUkUUUkUk...",
+"....kUUk.kUUk...",
+"...kbbk..kbbk..."
 ];
 
-/* Mercador da Vila (16x16) */
-const MERC_SP=[
-"....kkkkkkkk....",
-"...kYYYYYYYYk...",
-"..kYyyyyyyyyYk..",
-".kkkkkkkkkkkkkk.",
-"...kSSSSSSSSk...",
-"...kSSeSSeSSk...",
-"...kSSwwwwSSk...",
-"..kRRRRRRRRRRk..",
-".kRRRRRYYRRRRRk.",
-"kRRRRR.RR.RRRRRk",
-"kRRRR.RRRR.RRRRk",
-".kkk..RRRR..kkk.",
-".....kRRRRk.....",
-"....kbbkkbbk....",
-"....kkkkkkkk....",
-"................"
-];
-
-/* Monstros redesenhados com detalhes, sombra interna e 2 frames */
+/* ===== MONSTROS FOFO ===== */
 const SLIME_1=[
-"................",
-"................",
-".....kkkkkk.....",
-"....kGGGGGGk....",
-"...kGggGGGGgk...",
-"..kGgGGGGGGGgk..",
-".kGGGeGGGGeeGGk.",
-"kGGGeEGGGeEEgGGk",
-"kGGGGGGGGGGGGGGk",
-"kGGGGggggggGGGGk",
-".kggggggggggggk.",
-"..kkkkkkkkkkkk.."
-];
-const SLIME_2=[
-"................",
 "......kkkk......",
 ".....kGGGGk.....",
-"....kGggGGGk....",
-"...kGgGGGGGGk...",
-"..kGGeGGGGeeGk..",
-".kGGeEGGGeEEgGk.",
+"....kGggggGk....",
+"...kGgGGGGgGk...",
+"..kGGeGGeGGgGk..",
+".kGGGeEGeEGgGGk.",
 ".kGGGGGGGGGGGGk.",
-"kGGGGGGGGGGGGGGk",
-"kGGGGggggggGGGGk",
-".kggggggggggggk.",
-"..kkkkkkkkkkkk.."
+"..kGGGggggGGGk..",
+"...kkkkkkkkkk..."
+];
+const SLIME_2=[
+".......kk.......",
+"......kGGGk.....",
+".....kGgggGk....",
+"....kGgGGGGgk...",
+"...kGGeGGeGGgk..",
+"..kGGGeEGeEGgGk.",
+"..kGGGGGGGGGGGk.",
+"...kGGGgggGGGk..",
+"....kkkkkkkkk..."
 ];
 
 const BAT_1=[
 "kk............kk",
-"kBk..........kBk",
-"kBBk..kkkk..kBBk",
-"kBBBkBBBBBBkBBBk",
-".kBBBBBBBBBBBBk.",
-"..kBBBeBBeBBBk..",
-"...kBBBBBBBBk...",
-"....kBBkkBBk....",
-".....kkkkkk....."
+"kBk..kkkkkk..kBk",
+"kBBkBBBBBBk.kBBk",
+".kBBBBeBeBBBBk..",
+"..kBBBBBBBBBk...",
+"...kBBkkBBk.....",
+"....kkkkkk......"
 ];
 const BAT_2=[
-"................",
-"......kkkk......",
-".....kBBBBk.....",
-"....kBBeBBeBk...",
-"...kBBBBBBBBk...",
-"..kBBkBBBBkBBk..",
-".kBBk.kBBk.kBBk.",
-"kBBk..kkkk..kBBk",
-"kk............kk"
+"..kk........kk..",
+".kBk.kkkkkk.kBk.",
+"kBBkBBBBBBk.kBBk",
+"kBBBBeBeBBBBBk..",
+".kBBBBBBBBBBk...",
+"..kBBkkBBk......",
+"...kkkkkk......."
 ];
 
 const SKEL_1=[
 ".....kkkkkk.....",
 "....kWWWWWWk....",
-"...kWwwwwwwWk...",
 "...kWkkWWkkWk...",
 "...kWkkWWkkWk...",
 "....kWWkkWWk....",
 ".....kWWWWk.....",
-"....kWkkkkWk....",
-"...kWkWWWWkWk...",
-"..kWk.kWWk.kWk..",
-".kWk..kWWk..kWk.",
-".kk..kWk.kWk.kk.",
-"....kWk...kWk...",
-"...kWk.....kWk..",
-"...kk.......kk..",
-"................"
+"....kWWWWWWk....",
+"...kWk.kk.kWk...",
+"...kWk....kWk...",
+"....kk....kk...."
 ];
 const SKEL_2=[
-"................",
-".....kkkkkk.....",
-"....kWWWWWWk....",
-"...kWwwwwwwWk...",
-"...kWkkWWkkWk...",
-"...kWkkWWkkWk...",
-"....kWWkkWWk....",
-".....kWWWWk.....",
-"....kWkkkkWk....",
-"...kWkWWWWkWk...",
-"..kWk.kWWk.kWk..",
-".kk..kWk.kWk.kk.",
-".....kWk.kWk....",
-".....kk...kk....",
-"................",
-"................"
+"......kkkk......",
+".....kWWWWWk....",
+"....kWkkWWkkWk..",
+"....kWkkWWkkWk..",
+".....kWWkkWWk...",
+"......kWWWWk....",
+".....kWWWWWk....",
+"....kWk.kk.kWk..",
+"....kWk....kWk..",
+".....kk....kk..."
 ];
 
-/* Chefe 24x24 (escala 1:1 nativa, chifres dourados, armadura demoníaca e 2 frames) */
 const BOSS_1=[
-"kk....................kk",
-"kYk..................kYk",
-"kYYk.....kkkkkk.....kYYk",
-".kYYk...kRRRRRRk...kYYk.",
-".kYYYkkkRrrrrrrRkkkYYYk.",
-"..kRRRRRRRRRRRRRRRRRRk..",
-"..kRRRkkRRRRRRRRkkRRRk..",
-"..kRRkYYkRRRRRRkYYkRRk..",
-"..kRRRkkRRRRRRRRkkRRRk..",
-"...kRRRRRRkkkkRRRRRRk...",
-"...kRRRRRkWWWWkRRRRRk...",
-"..kRRRRRRRkkkkRRRRRRRk..",
-".kRRRRRRRRRRRRRRRRRRRRk.",
-"kRRRRkRRRRRRRRRRRRkRRRRk",
-"kRRRk.kRRRDDDDDRRRk.kRRRk",
-"kRRRk.kRRRDDDDDRRRk.kRRRk",
-"kRRk..kRRRRRRRRRRRk..kRRk",
-".kk...kRRRRRkkRRRRRk...kk",
-".....kRRRRRk..kRRRRRk....",
-"....kRRRRRk....kRRRRRk...",
-"....kdddddk....kdddddk...",
-"....kkkkkk......kkkkkk..."
+"kk................kk",
+"kYk....kkkkkk....kYk",
+".kYk..kRRRRRRk..kYk.",
+"..kYkkRrrrrrrRkkYk..",
+"...kRRRRRRRRRRRRk...",
+"...kRRkYYkYYkRRk....",
+"...kRRRRkkkkRRRRk...",
+"..kRRRRRWWWWWRRRRk..",
+".kRRRRRRRRRRRRRRRRk.",
+"kRRRkRRRDDDDRRRkRRRk",
+"kRRk.kRRRRRRRRk.kRRk",
+".kk..kRRRkkRRRk..kk.",
+".....kddddkddddk....",
+".....kkkkkkkkkk....."
 ];
 const BOSS_2=[
-"........................",
-"kk....................kk",
-"kYk..................kYk",
-"kYYk.....kkkkkk.....kYYk",
-".kYYk...kRRRRRRk...kYYk.",
-".kYYYkkkRrrrrrrRkkkYYYk.",
-"..kRRRRRRRRRRRRRRRRRRk..",
-"..kRRRkkRRRRRRRRkkRRRk..",
-"..kRRkYYkRRRRRRkYYkRRk..",
-"..kRRRkkRRRRRRRRkkRRRk..",
-"...kRRRRRRkkkkRRRRRRk...",
-"...kRRRRRkWWWWkRRRRRk...",
-"..kRRRRRRRkkkkRRRRRRRk..",
-".kRRRRRRRRRRRRRRRRRRRRk.",
-"kRRRRkRRRRRRRRRRRRkRRRRk",
-"kRRRk.kRRRDDDDDRRRk.kRRRk",
-"kRRk..kRRRRRRRRRRRk..kRRk",
-".kk...kRRRRRRRRRRRk...kk",
-".....kRRRRRk..kRRRRRk....",
-"....kRRRRRk....kRRRRRk...",
-"....kdddddk....kdddddk...",
-"....kkkkkk......kkkkkk..."
+".kk..............kk.",
+"kYk....kkkkkk....kYk",
+".kYk..kRRRRRRk..kYk.",
+"..kYkkRrrrrrrRkkYk..",
+"...kRRRRRRRRRRRRk...",
+"...kRRkYYkYYkRRk....",
+"...kRRRRkkkkRRRRk...",
+"..kRRRRRWWWWWRRRRk..",
+".kRRRRRRRRRRRRRRRRk.",
+"kRRRkRRRDDDDRRRkRRRk",
+"kRRk.kRRRRRRRRk.kRRk",
+".kk..kRRRRRRRRk..kk.",
+".....kddddkddddk....",
+".....kkkkkkkkkk....."
 ];
 
 const HR=[".kk.kk.","kRRkRRk","kRWRRRk",".kRRRk.","..kRk..","...k..."];
-const HEART=sp(HR,{k:K,R:'#e8384f',W:'#ffb3bd'}),HEART0=sp(HR,{k:'#241830',R:'#3a2a44',W:'#3a2a44'});
+const HEART=sp(HR,{k:K,R:'#ff4d6d',W:'#ffb3c1'}),HEART0=sp(HR,{k:'#2a1f3d',R:'#4a3a5a',W:'#4a3a5a'});
 const COIN=sp([".kkk.","kYYWk","kYYYk","kYYYk",".kkk."],{k:K,Y:'#ffd166',W:'#fff3b0'});
-const MERC=sp(MERC_SP,{k:K,Y:'#ffd166',y:'#fff3b0',S:'#f2c39b',e:'#1b1230',w:'#e4ebf7',R:'#9e2a2b',b:'#2b1d14'});
+
+/* Mercador fofo */
+const MERC_SP=[
+".....kkkkkk.....",
+"....kYYYYYYk....",
+"...kYyyyyyyYk...",
+"...kYkkkkkkYk...",
+"...kYSSeSSeYk...",
+"...kYSSSSSSYk...",
+"....kSSSSSSk....",
+"...kRRRRRRRRk...",
+"..kRRRYYRRRRk...",
+"..kRRkRRRRkRk...",
+"...kRRk.kRRk....",
+"...kbbk.kbbk...."
+];
+const MERC=sp(MERC_SP,{k:K,Y:'#ffd166',y:'#fff3b0',S:'#f5d0b0',e:'#1b1230',R:'#e85d4c',b:'#3d2a1f'});
 
 /* Itens da Loja da Vila – consumíveis (run) e permanentes */
 const SHOP_ITEMS=[
-  // Consumíveis da run
   {id:'pot',name:'Poção Vida',desc:'Cura +2 de vida',cost:6,perm:false,
-   sp:sp(["...kkk...","...kBk...","..kWWWk..",".kRRRRRk.","kRRRRRRRk","kRRWWRRRk","kRRRRRRRk",".kRRRRRk.","..kkkkk.."],{k:K,B:'#c89d6c',W:'#e4ebf7',R:'#e8384f',w:'#fff'}),
+   sp:sp(["...kkk...","...kBk...","..kWWWk..",".kRRRRRk.","kRRRRRRRk","kRRWWRRRk","kRRRRRRRk",".kRRRRRk.","..kkkkk.."],{k:K,B:'#c89d6c',W:'#e4ebf7',R:'#ff4d6d',w:'#fff'}),
    buy:p=>{if(p.hp>=p.mhp)return false;p.hp=Math.min(p.mhp,p.hp+2);return true}},
   {id:'swd',name:'Pedra Amolar',desc:'+15% dano (run)',cost:12,perm:false,
    sp:sp(["......kk.",".....kWWk","....kWwwk","...kWwwk.","..kWwwk..",".kYYwk...","kYYk.....","kkk......"],{k:K,W:'#aab4c8',w:'#ffffff',Y:'#ffd166'}),
    buy:p=>{p.dmg*=1.15;return true}},
   {id:'hrt',name:'Amuleto Vital',desc:'+2 vida máx (run)',cost:15,perm:false,
-   sp:sp(["...kkk...","..kYkYk..",".kY...Yk.",".k.kRk.k.","k.kRWRk.k",".k.kRk.k.","..k...k..","...kkk..."],{k:K,Y:'#ffd166',R:'#e8384f',W:'#ffb3bd'}),
+   sp:sp(["...kkk...","..kYkYk..",".kY...Yk.",".k.kRk.k.","k.kRWRk.k",".k.kRk.k.","..k...k..","...kkk..."],{k:K,Y:'#ffd166',R:'#ff4d6d',W:'#ffb3c1'}),
    buy:p=>{p.mhp+=2;p.hp+=2;return true}},
   {id:'bot',name:'Botas Vento',desc:'+12% veloc. (run)',cost:10,perm:false,
-   sp:sp(["..kkkk...","..kBBk...","..kBBkkk.",".kBBBBBBk","kBBBBYYBk","kkkkkkkkk"],{k:K,B:'#3d96d1',Y:'#ffd166'}),
+   sp:sp(["..kkkk...","..kBBk...","..kBBkkk.",".kBBBBBBk","kBBBBYYBk","kkkkkkkkk"],{k:K,B:'#4fc3f7',Y:'#ffd166'}),
    buy:p=>{p.spd*=1.12;return true}},
-  // Permanentes (salvos entre runs)
   {id:'php',name:'Coração Eterno',desc:'+1 vida máx permanente',cost:45,perm:true,
-   sp:sp(["...kkk...","..kYkYk..",".kYR.RYk.",".k.kRk.k.","k.kRWRk.k",".k.kRk.k.","..k...k..","...kkk..."],{k:K,Y:'#ffd166',R:'#e8384f',W:'#ffb3bd'}),
+   sp:sp(["...kkk...","..kYkYk..",".kYR.RYk.",".k.kRk.k.","k.kRWRk.k",".k.kRk.k.","..k...k..","...kkk..."],{k:K,Y:'#ffd166',R:'#ff4d6d',W:'#ffb3c1'}),
    buy:()=>{perm.hp++;savePerm();return true}},
   {id:'pdm',name:'Lâmina Ancestral',desc:'+8% dano permanente',cost:50,perm:true,
    sp:sp(["......kk.",".....kWWk","....kWwwk","...kWwwk.","..kYYwk..",".kYYwk...","kYYk.....","kkk......"],{k:K,W:'#aab4c8',w:'#ffffff',Y:'#ffd166'}),
    buy:()=>{perm.dmg*=1.08;savePerm();return true}},
   {id:'pds',name:'Botas Éter',desc:'Dash 12% mais rápido',cost:40,perm:true,
-   sp:sp(["..kkkk...","..kBBk...","..kBBkkk.",".kBBBBBBk","kBBBBYYBk","kkkkkkkkk"],{k:K,B:'#7b4bd6',Y:'#ffd166'}),
+   sp:sp(["..kkkk...","..kBBk...","..kBBkkk.",".kBBBBBBk","kBBBBYYBk","kkkkkkkkk"],{k:K,B:'#b388ff',Y:'#ffd166'}),
    buy:()=>{perm.dcd*=.88;savePerm();return true}}
 ];
 
 const CLASSES=[
  {id:'war',name:'Guerreiro',desc:'Espada forte de perto. Muita vida.',hp:6,spd:62,dmg:3,cd:.42,
-  pal:{k:K,H:'#8e9bb5',h:'#dce4f5',M:'#52607a',R:'#d63829',A:'#3b4559',S:'#f2c39b',e:'#1b1230',b:'#2b1d14'},spRows:[WAR_1,WAR_2]},
+  pal:{k:K,H:'#7a8db5',h:'#d4e0f7',M:'#4a5a78',R:'#e74c3c',A:'#3b4559',S:'#f5d0b0',e:'#1b1230',b:'#3d2a1f'},spRows:[WAR_1,WAR_2]},
  {id:'arc',name:'Arqueiro',desc:'Flechas rápidas de longe.',hp:4,spd:72,dmg:2,cd:.3,
-  pal:{k:K,G:'#288c50',g:'#6ee096',B:'#5c3d24',L:'#3d6e3a',Y:'#ffd166',S:'#f2c39b',e:'#1b1230',b:'#2b1d14'},spRows:[ARC_1,ARC_2]},
+  pal:{k:K,G:'#2ecc71',g:'#7bed9f',B:'#6d4c2f',L:'#27ae60',Y:'#ffd166',S:'#f5d0b0',e:'#1b1230',b:'#3d2a1f'},spRows:[ARC_1,ARC_2]},
  {id:'mag',name:'Mago',desc:'Bolas de fogo que explodem.',hp:4,spd:64,dmg:3,cd:.65,
-  pal:{k:K,P:'#6c3bd1',p:'#b68cff',U:'#372973',Y:'#ffd166',S:'#f2c39b',e:'#1b1230'},spRows:[MAG_1,MAG_2]}
+  pal:{k:K,P:'#9b59b6',p:'#d2a8ff',U:'#5b2c8a',Y:'#ffd166',S:'#f5d0b0',e:'#1b1230',b:'#3d2a1f'},spRows:[MAG_1,MAG_2]}
 ];
 CLASSES.forEach(c=>c.sp=c.spRows.map(r=>sp(r,c.pal)));
 
 const TH=[
- {fl:'#2a2540',fl2:'#302a4a',wl:'#463c66',wl2:'#5b4e86',sl:'#4fb860',sg:'#a8f5b2',bt:'#7e5cc9',bs:'#b5334a',bd:'#5e1222',tc:'#ff9a3c'},
- {fl:'#1d3836',fl2:'#234441',wl:'#3a5a4a',wl2:'#4f7a63',sl:'#3d96d1',sg:'#a8e2ff',bt:'#3ea885',bs:'#2e7d52',bd:'#154229',tc:'#7dffd2'},
- {fl:'#3a2222',fl2:'#432828',wl:'#68382f',wl2:'#8a4d40',sl:'#d95c38',sg:'#ffbe99',bt:'#c94475',bs:'#c44216',bd:'#5c1905',tc:'#ff5a3c'}
+ {fl:'#2a2540',fl2:'#302a4a',wl:'#463c66',wl2:'#5b4e86',sl:'#2ecc71',sg:'#a8f5b2',bt:'#9b59b6',bs:'#e74c3c',bd:'#7b241c',tc:'#ff9a3c'},
+ {fl:'#1d3836',fl2:'#234441',wl:'#3a5a4a',wl2:'#4f7a63',sl:'#3498db',sg:'#a8e2ff',bt:'#1abc9c',bs:'#16a085',bd:'#0e6655',tc:'#7dffd2'},
+ {fl:'#3a2222',fl2:'#432828',wl:'#68382f',wl2:'#8a4d40',sl:'#e67e22',sg:'#ffbe99',bt:'#e91e63',bs:'#c0392b',bd:'#7b241c',tc:'#ff5a3c'}
 ];
 TH.forEach(t=>t.sp={
   slime:[sp(SLIME_1,{k:K,G:t.sl,g:t.sg,e:'#fff',E:'#1b1230'}),sp(SLIME_2,{k:K,G:t.sl,g:t.sg,e:'#fff',E:'#1b1230'})],
   bat:[sp(BAT_1,{k:K,B:t.bt,e:'#ffe14d'}),sp(BAT_2,{k:K,B:t.bt,e:'#ffe14d'})],
-  skel:[sp(SKEL_1,{k:K,W:'#d6ceb8',w:'#fff9eb'}),sp(SKEL_2,{k:K,W:'#d6ceb8',w:'#fff9eb'})],
+  skel:[sp(SKEL_1,{k:K,W:'#ecf0f1',w:'#fff'}),sp(SKEL_2,{k:K,W:'#ecf0f1',w:'#fff'})],
   boss:[sp(BOSS_1,{k:K,R:t.bs,r:'#ff8a9b',Y:'#ffd166',W:'#fff',D:t.bd,d:'#3d2a2e'}),sp(BOSS_2,{k:K,R:t.bs,r:'#ff8a9b',Y:'#ffd166',W:'#fff',D:t.bd,d:'#3d2a2e'})]
 });
 
@@ -384,7 +317,7 @@ function ds(s,x,y,fl,sq=1,flip=false){
   const w=c.width,h=Math.round(c.height*sq);
   g.drawImage(c,Math.round(x-w/2),Math.round(y-h),w,h);
 }
-function shadow(x,y,w){g.fillStyle='rgba(0,0,0,.38)';g.beginPath();g.ellipse(Math.round(x),Math.round(y),w,w*.38,0,0,7);g.fill()}
+function shadow(x,y,w){g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.ellipse(Math.round(x),Math.round(y),w,w*.34,0,0,7);g.fill()}
 
 /* ---------- audio ---------- */
 let AC;
