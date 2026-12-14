@@ -1,125 +1,561 @@
-<!doctype html>
-<html lang="pt-BR">
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="auto">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b18">
-<title>Crônicas de Eldoria — Protótipo 0.1</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b18;font-family:system-ui,Segoe UI,sans-serif;touch-action:none}
-#game{display:block;width:100vw;height:100vh;object-fit:contain;background:#18271d;image-rendering:pixelated}
-#hud{position:fixed;left:12px;top:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;color:#fff;text-shadow:2px 2px #172017;font-size:12px}
-.portrait{width:45px;height:45px;border:3px solid #d8c18a;background:#34563b;border-radius:9px;display:grid;place-items:center;font-size:25px;box-shadow:0 2px 0 #392b1b}
-.bars{width:min(36vw,190px);padding-top:2px}.bar{height:10px;border:2px solid #171b16;background:#263129;border-radius:6px;margin:3px 0 5px;overflow:hidden;box-shadow:0 1px #b9a77b}.fill{height:100%;width:100%;transition:width .12s}.hp{background:linear-gradient(90deg,#a72c31,#f05b4e)}.xp{background:linear-gradient(90deg,#2477a7,#4dc5d5)}.meta{font-weight:800;letter-spacing:.4px}
-#rightHud{position:fixed;right:12px;top:12px;color:#fff;text-align:right;text-shadow:2px 2px #172017;font-size:13px;pointer-events:none}
-#hint{position:fixed;left:50%;top:12px;transform:translateX(-50%);padding:7px 12px;border:1px solid #b69b63;background:#17231ddc;border-radius:8px;color:#f4e8c5;font-size:12px;text-align:center;max-width:48vw;pointer-events:none}
-#controls{position:fixed;inset:auto 0 0 0;height:170px;pointer-events:none}
-#stick{position:absolute;left:22px;bottom:20px;width:122px;height:122px;border:2px solid #d7c28b88;border-radius:50%;background:#15251b88;pointer-events:auto;touch-action:none}
-#nub{position:absolute;left:36px;top:36px;width:46px;height:46px;border-radius:50%;background:linear-gradient(#e3d5a9,#8c805e);border:3px solid #4b4635;box-shadow:0 3px 0 #171b16}
-.action{position:absolute;bottom:25px;width:68px;height:68px;border-radius:50%;border:3px solid #d8c18a;background:linear-gradient(#7e4937,#422b25);color:#fff;font-size:24px;font-weight:900;pointer-events:auto;box-shadow:0 4px 0 #1b1914;text-shadow:1px 2px #24140e}
-#attack{right:24px}.secondary{right:102px;bottom:78px;width:54px;height:54px;font-size:18px;background:linear-gradient(#416a73,#233e49)}
-#interact{right:100px;bottom:18px;width:54px;height:54px;font-size:16px;background:linear-gradient(#8a7137,#554323)}
-#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);padding:10px 16px;background:#17231deF;border:2px solid #c5a86b;border-radius:10px;color:#fff2cc;font-weight:700;text-align:center;display:none;max-width:85vw;pointer-events:none}
-#panel{position:fixed;inset:0;background:#08110dcc;display:none;place-items:center;padding:20px}
-#panel .card{max-width:440px;width:100%;background:#1b2c23;border:2px solid #c5a86b;border-radius:14px;padding:20px;color:#f4e8c5;text-align:center;box-shadow:0 12px 40px #0009}
-#panel h2{margin:0 0 8px;color:#f5d58b}#panel p{line-height:1.45;color:#e1d6b8}
-#panel button{border:0;border-radius:8px;padding:12px 18px;background:#b88a45;color:#20180d;font-weight:900;font-size:15px}
-#panel .choices{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#panel .choices button{flex:1;min-width:110px}
-@media (min-width:900px){#controls{opacity:.75}#hint{font-size:13px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca de Classes RPG 16-Bit</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --surface-2: #eae5da;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #d6d3d1;
+      --accent: #9a3412;
+      --accent-text: #ffffff;
+      --canvas-bg: #18181b;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121214;
+      --surface: #1c1c21;
+      --surface-2: #26262d;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --border: #32323c;
+      --accent: #ea580c;
+      --accent-text: #ffffff;
+      --canvas-bg: #09090b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        --bg: #121214;
+        --surface: #1c1c21;
+        --surface-2: #26262d;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #32323c;
+        --accent: #ea580c;
+        --accent-text: #ffffff;
+        --canvas-bg: #09090b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .theme-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--surface-2);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .class-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .stage-wrap {
+      background: var(--canvas-bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #141418;
+      border-radius: 8px;
+    }
+
+    .anim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .meta-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .status-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .json-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 220px;
+    }
+  </style>
 </head>
 <body>
-<canvas id="game" width="960" height="540" aria-label="Jogo Crônicas de Eldoria"></canvas>
-<div id="hud">
- <div class="portrait">🧙</div>
- <div class="bars"><div class="meta">HERÓI · NÍVEL <span id="level">1</span></div><div class="bar"><div id="hpFill" class="fill hp"></div></div><div class="bar"><div id="xpFill" class="fill xp"></div></div><div class="meta"><span id="hpText">100/100</span> PV · <span id="xpText">0/50 XP</span></div></div>
-</div>
-<div id="rightHud">✦ <span id="gold">0</span> ouro<br>⚔ <span id="kills">0</span> derrotados</div>
-<div id="hint">Explore a clareira · derrote criaturas · encontre o baú</div>
-<div id="controls">
- <div id="stick"><div id="nub"></div></div>
- <button class="action secondary" id="dodge" aria-label="Esquiva">↗</button>
- <button class="action" id="attack" aria-label="Atacar">⚔</button>
- <button class="action" id="interact" aria-label="Interagir">E</button>
-</div>
-<div id="toast"></div>
-<div id="panel"><div class="card"><h2 id="panelTitle">Novo nível!</h2><p id="panelText">Escolha uma melhoria.</p><div class="choices" id="choices"></div></div></div>
-<script>
-(()=> {
-'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-ctx.imageSmoothingEnabled=false;
-const W=960,H=540,T=32,world={w:52,h:40};
-const rand=(a,b)=>Math.random()*(b-a)+a,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let keys={},joy={x:0,y:0},camera={x:0,y:0},last=0,toastTimer=0,gamePaused=false;
-let player={x:790,y:690,r:11,speed:150,hp:100,maxHp:100,damage:24,level:1,xp:0,next:50,gold:0,kills:0,faceX:1,faceY:0,attack:0,dodge:0,invuln:0};
-const map=Array.from({length:world.h},(_,y)=>Array.from({length:world.w},(_,x)=>{
- let edge=x<2||y<2||x>world.w-3||y>world.h-3;
- let v=Math.random();return edge?'rock':v<.10?'flower':v<.18?'moss':'grass';
-}));
-const obstacles=[],decor=[],enemies=[],particles=[];
-function blocked(x,y,r=9){if(x<40||y<40||x>(world.w*T-40)||y>(world.h*T-40))return true;return obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<o.r+r)}
-function addTree(x,y,size=1){obstacles.push({x,y,r:17*size});decor.push({type:'tree',x,y,size})}
-function addRock(x,y,r=18){obstacles.push({x,y,r});decor.push({type:'rock',x,y,r})}
-for(let y=0;y<world.h;y++)for(let x=0;x<world.w;x++){
- let px=x*T+16,py=y*T+16;
- if((x<2||y<2||x>world.w-3||y>world.h-3)&&Math.random()<.5)addTree(px,py,rand(.8,1.25));
- else if(Math.random()<.045 && Math.hypot(px-790,py-690)>100)addTree(px,py,rand(.75,1.2));
- else if(Math.random()<.025)addRock(px,py,rand(9,17));
-}
- // clareira central, trilha e área do baú
-for(let y=16;y<25;y++)for(let x=20;x<32;x++)map[y][x]='grass';
-for(let x=18;x<35;x++)for(let y=23;y<26;y++)map[y][x]='path';
-for(let y=8;y<17;y++)for(let x=34;x<39;x++)map[y][x]='path';
-const chest={x:900,y:640,open:false};
-function spawnEnemy(x,y,type='slime'){enemies.push({x,y,type,hp:type==='mushroom'?75:48,max:type==='mushroom'?75:48,r:type==='mushroom'?15:11,speed:type==='mushroom'?42:58,damage:type==='mushroom'?13:8,hit:0,attackCd:rand(.3,1.2),wander:rand(0,6),vx:0,vy:0,dead:false})}
-spawnEnemy(1110,500,'mushroom');spawnEnemy(1180,830,'slime');spawnEnemy(520,850,'slime');spawnEnemy(1320,650,'mushroom');spawnEnemy(600,400,'slime');
-function toast(s){const e=document.getElementById('toast');e.textContent=s;e.style.display='block';toastTimer=2.2}
-function burst(x,y,color,n=8){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-75,75),vy:rand(-90,40),life:rand(.25,.6),color})}
-function levelUp(){if(player.xp>=player.next){player.xp-=player.next;player.level++;player.next=Math.floor(player.next*1.45);gamePaused=true;showUpgrade()}}
-function showUpgrade(){const p=document.getElementById('panel'),c=document.getElementById('choices');document.getElementById('panelTitle').textContent='Nível '+player.level+' alcançado!';document.getElementById('panelText').textContent='Escolha uma melhoria para continuar sua aventura.';c.innerHTML='';[['Vitalidade','Aumenta 25 pontos de vida.',()=>{player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+25)}],['Força','Aumenta o dano em 7.',()=>player.damage+=7],['Agilidade','Aumenta a velocidade em 15%.',()=>player.speed*=1.15]].forEach(([n,d,f])=>{let b=document.createElement('button');b.innerHTML=n+'<br><small>'+d+'</small>';b.onclick=()=>{f();p.style.display='none';gamePaused=false;toast('Melhoria adquirida!')};c.appendChild(b)});p.style.display='grid'}
-function attack(){if(player.attack>0||player.dodge>0||gamePaused)return;player.attack=.25;let hit=0;for(const e of enemies){if(e.dead)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy);let dot=(dx*player.faceX+dy*player.faceY)/(dist||1);if(dist<57&&dot>-.25){e.hp-=player.damage;e.hit=.18;burst(e.x,e.y,'#f4d27b',6);hit++;if(e.hp<=0){e.dead=true;player.xp+=e.type==='mushroom'?28:18;player.gold+=e.type==='mushroom'?12:5;player.kills++;burst(e.x,e.y,'#9dcf72',14)}}}if(hit===0)burst(player.x+player.faceX*25,player.y+player.faceY*25,'#e9d49b',3);levelUp()}
-function dodge(){if(player.dodge<=0&&!gamePaused){player.dodge=.22;player.invuln=.42}}
-function interact(){if(Math.hypot(chest.x-player.x,chest.y-player.y)<75){if(!chest.open){chest.open=true;player.gold+=35;player.xp+=25;burst(chest.x,chest.y,'#f5d477',18);toast('Baú encontrado! +35 ouro e +25 XP');levelUp()}else toast('O baú está vazio.')}else toast('Não há nada para interagir por perto.')}
-function moveEntity(ent,dx,dy){let nx=ent.x+dx,ny=ent.y+dy;if(!blocked(nx,ent.y,ent.r))ent.x=nx;if(!blocked(ent.x,ny,ent.r))ent.y=ny}
-function update(dt){if(gamePaused)return;
- player.attack=Math.max(0,player.attack-dt);player.dodge=Math.max(0,player.dodge-dt);player.invuln=Math.max(0,player.invuln-dt);
- let ix=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x;
- let iy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.y;
- let len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len}
- if(player.dodge>0){ix=player.faceX*2.5;iy=player.faceY*2.5}
- if(len>.1){player.faceX=ix/Math.max(1,len);player.faceY=iy/Math.max(1,len);moveEntity(player,ix*player.speed*dt,iy*player.speed*dt)}
- for(const e of enemies){if(e.dead)continue;e.hit=Math.max(0,e.hit-dt);e.attackCd-=dt;let dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);if(d<260){if(d>30){moveEntity(e,dx/(d||1)*e.speed*dt,dy/(d||1)*e.speed*dt)}else if(e.attackCd<=0&&player.invuln<=0){player.hp-=e.damage;e.attackCd=1.15;player.invuln=.55;burst(player.x,player.y,'#e85d57',8);toast('Você recebeu dano!');if(player.hp<=0)showGameOver()}}else{e.wander-=dt;if(e.wander<=0){e.vx=rand(-1,1);e.vy=rand(-1,1);e.wander=rand(1,3)}moveEntity(e,e.vx*e.speed*.25*dt,e.vy*e.speed*.25*dt)}}
- for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;if(p.life<=0)particles.splice(i,1)}
- camera.x=clamp(player.x-W/2,0,world.w*T-W);camera.y=clamp(player.y-H/2,0,world.h*T-H);
- document.getElementById('hpFill').style.width=(100*player.hp/player.maxHp)+'%';document.getElementById('xpFill').style.width=(100*player.xp/player.next)+'%';document.getElementById('hpText').textContent=Math.max(0,Math.ceil(player.hp))+'/'+player.maxHp;document.getElementById('xpText').textContent=player.xp+'/'+player.next;document.getElementById('level').textContent=player.level;document.getElementById('gold').textContent=player.gold;document.getElementById('kills').textContent=player.kills;
-}
-function showGameOver(){gamePaused=true;const p=document.getElementById('panel'),c=document.getElementById('choices');document.getElementById('panelTitle').textContent='A aventura foi interrompida';document.getElementById('panelText').textContent='Você derrotou '+player.kills+' criaturas e encontrou '+player.gold+' moedas.';c.innerHTML='';let b=document.createElement('button');b.textContent='Recomeçar';b.onclick=()=>location.reload();c.appendChild(b);p.style.display='grid'}
-function drawTile(x,y,t){let sx=x*T-camera.x,sy=y*T-camera.y;if(sx<-T||sy<-T||sx>W||sy>H)return;let base=t==='path'?'#8b7954':t==='rock'?'#34433a':t==='moss'?'#41683d':t==='flower'?'#47783b':'#477b3e';ctx.fillStyle=base;ctx.fillRect(sx,sy,T,T);
- let seed=(x*17+y*31)%7;ctx.fillStyle=t==='path'?'#a18b62':t==='rock'?'#536052':'#60904a';if(t==='path'){ctx.fillRect(sx+seed*3,sy+8,5,3);ctx.fillRect(sx+18,sy+23,7,3)}else if(t!=='rock'){ctx.fillRect(sx+5+seed,sy+7,3,2);ctx.fillRect(sx+20,sy+19,4,3);if(t==='flower'){ctx.fillStyle='#e6b5bd';ctx.fillRect(sx+10,sy+12,3,3);ctx.fillStyle='#f2d77a';ctx.fillRect(sx+11,sy+13,2,2)}}}
-function drawTree(o){let x=o.x-camera.x,y=o.y-camera.y,s=o.size;ctx.fillStyle='#263d2c';ctx.beginPath();ctx.ellipse(x,y+8*s,24*s,11*s,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#62452e';ctx.fillRect(x-5*s,y-22*s,10*s,28*s);ctx.fillStyle='#294b32';ctx.beginPath();ctx.arc(x,y-27*s,25*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3e7040';ctx.beginPath();ctx.arc(x-8*s,y-36*s,18*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#60904b';ctx.beginPath();ctx.arc(x+6*s,y-42*s,13*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8b9d55';ctx.fillRect(x-14*s,y-42*s,5*s,3*s);ctx.fillRect(x+5*s,y-52*s,4*s,3*s)}
-function drawRock(o){let x=o.x-camera.x,y=o.y-camera.y;ctx.fillStyle='#303b32';ctx.beginPath();ctx.ellipse(x,y+5,o.r*1.2,o.r*.7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8b805e';ctx.beginPath();ctx.moveTo(x-o.r,y);ctx.lineTo(x-o.r*.6,y-o.r*.8);ctx.lineTo(x+o.r*.3,y-o.r);ctx.lineTo(x+o.r,y-o.r*.3);ctx.lineTo(x+o.r*.8,y+o.r*.4);ctx.closePath();ctx.fill();ctx.fillStyle='#b4a077';ctx.fillRect(x-5,y-o.r*.65,8,3)}
-function drawChest(){let x=chest.x-camera.x,y=chest.y-camera.y;ctx.fillStyle='#29352b';ctx.fillRect(x-22,y-7,44,25);ctx.fillStyle=chest.open?'#604b31':'#8a592c';ctx.fillRect(x-20,y-15,40,25);ctx.fillStyle='#d3ae62';ctx.fillRect(x-3,y-14,7,22);ctx.fillStyle='#d8c18a';ctx.fillRect(x-20,y-15,40,4);ctx.fillStyle='#4b6b4a';ctx.fillRect(x-7,y-5,13,9)}
-function drawHero(){let x=player.x-camera.x,y=player.y-camera.y;ctx.fillStyle='#24332688';ctx.beginPath();ctx.ellipse(x,y+7,14,7,0,0,Math.PI*2);ctx.fill();if(player.invuln>0&&Math.floor(performance.now()/70)%2===0)ctx.globalAlpha=.5;
- // manto e cabeça, pixel art original desenhada em canvas
- ctx.fillStyle='#315c87';ctx.fillRect(x-9,y-7,18,17);ctx.fillStyle='#d2b16c';ctx.fillRect(x-8,y-11,16,6);ctx.fillStyle='#d5b18b';ctx.fillRect(x-6,y-21,12,12);ctx.fillStyle='#5d3b2d';ctx.fillRect(x-7,y-24,14,5);ctx.fillStyle='#e2c48b';ctx.fillRect(x-3,y-18,2,2);ctx.fillStyle='#6a472c';ctx.fillRect(x+7,y-4,4,17);ctx.fillStyle='#b7a06c';ctx.fillRect(x+5,y+10,8,3);
- if(player.attack>0){ctx.strokeStyle='#fff0b0';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+player.faceX*13,y+player.faceY*13,29,-1.2,1.2);ctx.stroke()}ctx.globalAlpha=1}
-function drawEnemy(e){let x=e.x-camera.x,y=e.y-camera.y;if(x<-40||y<-40||x>W+40||y>H+40)return;ctx.fillStyle='#26352b';ctx.beginPath();ctx.ellipse(x,y+6,e.r+4,7,0,0,Math.PI*2);ctx.fill();if(e.type==='mushroom'){ctx.fillStyle=e.hit?'#fff':'#b4b17a';ctx.fillRect(x-10,y-10,20,17);ctx.fillStyle='#7a5944';ctx.fillRect(x-15,y-15,30,9);ctx.fillStyle='#d5bd8c';ctx.fillRect(x-12,y-20,24,8);ctx.fillStyle='#467e53';ctx.fillRect(x-6,y-4,4,3);ctx.fillRect(x+4,y-4,4,3)}else{ctx.fillStyle=e.hit?'#fff':'#78a94d';ctx.beginPath();ctx.arc(x,y-2,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e6d28b';ctx.fillRect(x-6,y-4,3,3);ctx.fillRect(x+4,y-4,3,3);ctx.fillStyle='#43683c';ctx.fillRect(x-8,y+6,5,4);ctx.fillRect(x+4,y+6,5,4)}}
-function render(){ctx.clearRect(0,0,W,H);let sx=Math.floor(camera.x/T),sy=Math.floor(camera.y/T),ex=Math.ceil((camera.x+W)/T),ey=Math.ceil((camera.y+H)/T);for(let y=sy;y<=ey;y++)for(let x=sx;x<=ex;x++)if(map[y]&&map[y][x])drawTile(x,y,map[y][x]);
- let items=[...decor.filter(o=>o.x>camera.x-50&&o.x<camera.x+W+50&&o.y>camera.y-80&&o.y<camera.y+H+50).map(o=>({y:o.y,fn:()=>o.type==='tree'?drawTree(o):drawRock(o)})),{y:chest.y,fn:drawChest},...enemies.filter(e=>!e.dead).map(e=>({y:e.y,fn:()=>drawEnemy(e)})),{y:player.y,fn:drawHero}];items.sort((a,b)=>a.y-b.y);items.forEach(o=>o.fn());
- for(const p of particles){ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle=p.color;ctx.fillRect(p.x-camera.x,p.y-camera.y,4,4)}ctx.globalAlpha=1;
- // vinheta suave
- let g=ctx.createRadialGradient(W/2,H/2,120,W/2,H/2,570);g.addColorStop(0,'#0000');g.addColorStop(1,'#07110b55');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-}
-function loop(ts){let dt=Math.min(.033,(ts-last)/1000||0);last=ts;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key==='j')attack();if(e.key==='Shift')dodge();if(e.key==='e'||e.key==='E')interact()});
-window.addEventListener('keyup',e=>keys[e.key]=false);
-const stick=document.getElementById('stick'),nub=document.getElementById('nub');let pointer=null;
-function setJoy(e){let r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),max=39;if(m>max){dx=dx/m*max;dy=dy/m*max}joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
-stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)setJoy(e)});function resetJoy(){pointer=null;joy.x=joy.y=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
-document.getElementById('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});document.getElementById('dodge').addEventListener('pointerdown',e=>{e.preventDefault();dodge()});document.getElementById('interact').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
-})();
-</script>
+  <div class="container">
+    <header>
+      <h1>🛡️ Biblioteca de Classes — RPG 16-Bit</h1>
+      <div class="theme-group" role="group" aria-label="Tema da interface">
+        <button type="button" data-theme-btn="light">☀️ Claro</button>
+        <button type="button" data-theme-btn="dark">🌙 Escuro</button>
+        <button type="button" data-theme-btn="auto" class="active">⚙️ Auto</button>
+      </div>
+    </header>
+
+    <section class="class-bar" id="classBar" aria-label="Selecionar classe"></section>
+
+    <main class="main-grid">
+      <section class="card">
+        <div class="stage-wrap">
+          <canvas id="spriteCanvas" width="160" height="160"></canvas>
+          <div class="status-note" id="spriteStatus">Carregando recurso...</div>
+        </div>
+
+        <div class="anim-bar" id="animBar">
+          <button type="button" data-anim="idle" class="active">🧍 Base</button>
+          <button type="button" data-anim="move">🏃 Movimento</button>
+          <button type="button" data-anim="attack">⚔️ Ataque</button>
+          <button type="button" data-anim="defend">🛡️ Defesa</button>
+        </div>
+
+        <div class="meta-line" id="spritePath"></div>
+      </section>
+
+      <aside class="card">
+        <h2 id="classTitle" style="font-size: 1.1rem;">Guerreiro</h2>
+        <p id="classRole" class="meta-line"></p>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div>
+          <div class="stat-label" style="margin-bottom: 6px;">Esquema da biblioteca (JSON)</div>
+          <pre class="json-box" id="jsonPreview"></pre>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const CLASS_LIBRARY = {
+      guerreiro: {
+        id: "guerreiro",
+        emoji: "⚔️",
+        nome: "Guerreiro",
+        papel: "Linha de frente equilibrada com guarda firme e golpes físicos consistentes.",
+        stats: { hp: 140, speed: 120, damage: 22, cooldown: 0.45 },
+        sprite: {
+          sheet: "assets/sprites/chars/guerreiro_16bit.png",
+          frameWidth: 32,
+          frameHeight: 32,
+          framesPerRow: 4,
+          fps: 8,
+          rows: { idle: 0, move: 1, attack: 2, defend: 3 }
+        }
+      },
+      mago: {
+        id: "mago",
+        emoji: "🔮",
+        nome: "Mago",
+        papel: "Dano arcano à distância com alta potência ofensiva e recarga moderada.",
+        stats: { hp: 85, speed: 115, damage: 34, cooldown: 0.85 },
+        sprite: {
+          sheet: "assets/sprites/chars/mago_16bit.png",
+          frameWidth: 32,
+          frameHeight: 32,
+          framesPerRow: 4,
+          fps: 8,
+          rows: { idle: 0, move: 1, attack: 2, defend: 3 }
+        }
+      },
+      ladino: {
+        id: "ladino",
+        emoji: "🗡️",
+        nome: "Ladino",
+        papel: "Alta mobilidade, golpes rápidos e janela curta entre ações.",
+        stats: { hp: 100, speed: 155, damage: 26, cooldown: 0.35 },
+        sprite: {
+          sheet: "assets/sprites/chars/ladino_16bit.png",
+          frameWidth: 32,
+          frameHeight: 32,
+          framesPerRow: 4,
+          fps: 10,
+          rows: { idle: 0, move: 1, attack: 2, defend: 3 }
+        }
+      },
+      barbaro: {
+        id: "barbaro",
+        emoji: "🪓",
+        nome: "Bárbaro",
+        papel: "Reserva elevada de vida e impacto pesado para quebrar linhas inimigas.",
+        stats: { hp: 175, speed: 130, damage: 30, cooldown: 0.65 },
+        sprite: {
+          sheet: "assets/sprites/chars/barbaro_16bit.png",
+          frameWidth: 32,
+          frameHeight: 32,
+          framesPerRow: 4,
+          fps: 8,
+          rows: { idle: 0, move: 1, attack: 2, defend: 3 }
+        }
+      },
+      cacador: {
+        id: "cacador",
+        emoji: "🏹",
+        nome: "Caçador",
+        papel: "Precisão à distância e boa agilidade sem depender de acompanhante ou chapéu.",
+        stats: { hp: 110, speed: 145, damage: 24, cooldown: 0.50 },
+        sprite: {
+          sheet: "assets/sprites/chars/cacador_16bit.png",
+          frameWidth: 32,
+          frameHeight: 32,
+          framesPerRow: 4,
+          fps: 9,
+          rows: { idle: 0, move: 1, attack: 2, defend: 3 }
+        }
+      },
+      invocador: {
+        id: "invocador",
+        emoji: "✨",
+        nome: "Invocador",
+        papel: "Controle tático e conjuração de criaturas com cadência mais estratégica.",
+        stats: { hp: 95, speed: 115, damage: 18, cooldown: 1.10 },
+        sprite: {
+          sheet: "assets/sprites/chars/invocador_16bit.png",
+          frameWidth: 32,
+          frameHeight: 32,
+          framesPerRow: 4,
+          fps: 8,
+          rows: { idle: 0, move: 1, attack: 2, defend: 3 }
+        }
+      }
+    };
+
+    const state = {
+      selectedClass: "guerreiro",
+      selectedAnim: "idle",
+      frameIndex: 0,
+      frameTimer: 0,
+      imageCache: new Map(),
+      currentImage: null,
+      imageReady: false
+    };
+
+    const classBarEl = document.getElementById("classBar");
+    const animBarEl = document.getElementById("animBar");
+    const canvas = document.getElementById("spriteCanvas");
+    const ctx = canvas.getContext("2d");
+    const spriteStatusEl = document.getElementById("spriteStatus");
+    const spritePathEl = document.getElementById("spritePath");
+    const classTitleEl = document.getElementById("classTitle");
+    const classRoleEl = document.getElementById("classRole");
+    const statsGridEl = document.getElementById("statsGrid");
+    const jsonPreviewEl = document.getElementById("jsonPreview");
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeBtn === theme);
+      });
+    }
+
+    document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn));
+    });
+
+    function loadClassSprite(classData) {
+      const src = classData.sprite.sheet;
+      state.imageReady = false;
+      state.currentImage = null;
+      spriteStatusEl.textContent = "Verificando sprite sheet...";
+
+      if (state.imageCache.has(src)) {
+        const cached = state.imageCache.get(src);
+        if (cached.status === "ready") {
+          state.currentImage = cached.img;
+          state.imageReady = true;
+          spriteStatusEl.textContent = `Sprite sheet carregado (${cached.img.naturalWidth}x${cached.img.naturalHeight}px)`;
+        } else {
+          spriteStatusEl.textContent = "Arquivo PNG ainda não encontrado nesta pasta (modo fallback ativo).";
+        }
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          state.imageCache.set(src, { status: "ready", img });
+          if (state.selectedClass === classData.id) {
+            state.currentImage = img;
+            state.imageReady = true;
+            spriteStatusEl.textContent = `Sprite sheet carregado (${img.naturalWidth}x${img.naturalHeight}px)`;
+          }
+        }
+      };
+      img.onerror = () => {
+        state.imageCache.set(src, { status: "missing", img: null });
+        if (state.selectedClass === classData.id) {
+          state.imageReady = false;
+          spriteStatusEl.textContent = "Arquivo PNG ainda não encontrado nesta pasta (modo fallback ativo).";
+        }
+      };
+      img.src = src;
+    }
+
+    function renderFallbackFrame(classData, animName, frameIdx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false;
+
+      // Grade de referência 4x4 células
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const pos = (canvas.width / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pos, 0);
+        ctx.lineTo(pos, canvas.height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, pos);
+        ctx.lineTo(canvas.width, pos);
+        ctx.stroke();
+      }
+
+      const bob = animName === "move" ? Math.sin(frameIdx * 1.5) * 4 : animName === "idle" ? Math.cos(frameIdx) * 1.5 : 0;
+      const lunge = animName === "attack" ? (frameIdx % 2) * 6 : 0;
+      const crouch = animName === "defend" ? 3 : 0;
+
+      ctx.font = "44px serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(classData.emoji, canvas.width / 2 + lunge, canvas.height / 2 + bob + crouch);
+
+      ctx.fillStyle = "#d4d4d8";
+      ctx.font = "12px monospace";
+      ctx.fillText(`Linha: ${animName.toUpperCase()} | Quadro: ${frameIdx + 1}/${classData.sprite.framesPerRow}`, canvas.width / 2, canvas.height - 16);
+    }
+
+    function drawCurrentFrame() {
+      const classData = CLASS_LIBRARY[state.selectedClass];
+      const { frameWidth, frameHeight, framesPerRow, rows } = classData.sprite;
+      const rowIdx = rows[state.selectedAnim] ?? 0;
+      const safeFrame = state.frameIndex % framesPerRow;
+
+      if (state.imageReady && state.currentImage) {
+        const sx = safeFrame * frameWidth;
+        const sy = rowIdx * frameHeight;
+
+        if (sx + frameWidth <= state.currentImage.naturalWidth && sy + frameHeight <= state.currentImage.naturalHeight) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            state.currentImage,
+            sx,
+            sy,
+            frameWidth,
+            frameHeight,
+            16,
+            16,
+            canvas.width - 32,
+            canvas.height - 32
+          );
+          return;
+        }
+      }
+
+      renderFallbackFrame(classData, state.selectedAnim, safeFrame);
+    }
+
+    function updateDetails() {
+      const classData = CLASS_LIBRARY[state.selectedClass];
+      classTitleEl.textContent = `${classData.emoji} ${classData.nome}`;
+      classRoleEl.textContent = classData.papel;
+      spritePathEl.textContent = `Arquivo esperado: ${classData.sprite.sheet} (${classData.sprite.frameWidth}x${classData.sprite.frameHeight}px por quadro)`;
+
+      const s = classData.stats;
+      statsGridEl.innerHTML = `
+        <div class="stat-box"><div class="stat-label">❤️ HP Base</div><div class="stat-value">${s.hp}</div></div>
+        <div class="stat-box"><div class="stat-label">⚡ Velocidade</div><div class="stat-value">${s.speed}</div></div>
+        <div class="stat-box"><div class="stat-label">💥 Dano Base</div><div class="stat-value">${s.damage}</div></div>
+        <div class="stat-box"><div class="stat-label">⏱️ Recarga (s)</div><div class="stat-value">${s.cooldown.toFixed(2)}s</div></div>
+      `;
+
+      jsonPreviewEl.textContent = JSON.stringify(classData, null, 2);
+      loadClassSprite(classData);
+    }
+
+    function buildClassButtons() {
+      classBarEl.innerHTML = "";
+      Object.values(CLASS_LIBRARY).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `${item.emoji} ${item.nome}`;
+        btn.classList.toggle("active", item.id === state.selectedClass);
+        btn.addEventListener("click", () => {
+          state.selectedClass = item.id;
+          state.frameIndex = 0;
+          state.frameTimer = 0;
+          document.querySelectorAll("#classBar button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          updateDetails();
+        });
+        classBarEl.appendChild(btn);
+      });
+    }
+
+    animBarEl.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedAnim = btn.dataset.anim;
+        state.frameIndex = 0;
+        state.frameTimer = 0;
+        animBarEl.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      const classData = CLASS_LIBRARY[state.selectedClass];
+      const fps = classData.sprite.fps || 8;
+      state.frameTimer += dt;
+
+      if (state.frameTimer >= 1 / fps) {
+        state.frameTimer = 0;
+        state.frameIndex = (state.frameIndex + 1) % classData.sprite.framesPerRow;
+      }
+
+      drawCurrentFrame();
+      requestAnimationFrame(loop);
+    }
+
+    buildClassButtons();
+    updateDetails();
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
